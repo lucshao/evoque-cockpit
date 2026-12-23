@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Antigravity iPhone 小工具｜一鍵複製</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 16px 36px;
+      background: #0b1018;
+      color: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", sans-serif;
+    }
+    .wrap { max-width: 560px; margin: 0 auto; }
+    h1 { font-size: 20px; margin: 0 0 6px; }
+    p.sub { font-size: 13.5px; color: #94a3b8; margin: 0 0 18px; line-height: 1.5; }
+    .copy-btn {
+      width: 100%;
+      padding: 16px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #fff;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(14, 165, 233, 0.35);
+      transition: transform 0.12s, background 0.2s;
+    }
+    .copy-btn:active { transform: scale(0.97); }
+    .copy-btn.done {
+      background: linear-gradient(135deg, #10b981, #059669);
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.35);
+    }
+    .status {
+      min-height: 22px;
+      margin: 10px 0 16px;
+      font-size: 13px;
+      color: #7dd3fc;
+      text-align: center;
+      font-weight: 600;
+    }
+    .steps {
+      background: #141d2b;
+      border: 1px solid #263348;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.65;
+      color: #cbd5e1;
+      margin-bottom: 16px;
+    }
+    .steps ol { margin: 4px 0 0; padding-left: 20px; }
+    .links {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .link-btn {
+      display: block;
+      text-align: center;
+      padding: 11px 8px;
+      border-radius: 10px;
+      background: #1a2435;
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    textarea {
+      width: 100%;
+      height: 280px;
+      background: #0f1623;
+      color: #cbd5e1;
+      border: 1px solid #263348;
+      border-radius: 10px;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      line-height: 1.45;
+      resize: vertical;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Antigravity 橫條小工具程式碼</h1>
+    <p class="sub">專為 iPhone <strong>Scriptable</strong> App 設計。點一下下面按鈕就能複製全部程式碼，再直接貼上即可！</p>
+
+    <button class="copy-btn" id="copy-btn" type="button">📋 一鍵複製全部程式碼</button>
+    <div class="status" id="status"></div>
+
+    <div class="links">
+      <a class="link-btn" href="scriptable:///">開啟 Scriptable App</a>
+      <a class="link-btn" href="./antigravity-widget.js" download>下載 .js 檔案</a>
+    </div>
+
+    <div class="steps">
+      <strong>快速安裝 3 步驟：</strong>
+      <ol>
+        <li>點上方藍色按鈕<strong>「一鍵複製全部程式碼」</strong></li>
+        <li>打開 <strong>Scriptable</strong> → 右上角 <strong>「+」</strong> → 貼上並按左下角 ▶ 試跑</li>
+        <li>回到 iPhone 主畫面長按 → 加入 <strong>Scriptable（中尺寸橫條）</strong> → 編輯小工具選擇剛存的腳本</li>
+      </ol>
+    </div>
+
+    <textarea id="code" readonly>// Variables used by Scriptable.
+// These must be at the very top of the file. Do not edit.
+// icon-color: deep-blue; icon-glyph: rocket;
+
+/*
+ * Google Antigravity — iPhone 橫條式桌面小工具 (Scriptable)
+ * 建議尺寸：Medium（中，橫條 2×4）
+ *
+ * 使用方式：
+ * 1. 在 App Store 免費下載「Scriptable」App
+ * 2. 開啟 Scriptable → 右上角「+」→ 貼上這整段程式碼
+ * 3. 左下角播放鍵試跑一次，可先輸入你目前看到的剩餘用量 %
+ * 4. 回到 iPhone 桌面長按 → 左上角「編輯 → 加入小工具」→ 搜尋 Scriptable
+ * 5. 選「中（Medium 橫條）」→ 長按小工具「編輯小工具」→ Script 選擇這個腳本
+ */
+
+// ===== 可自訂設定 =====
+const PLAN_LABEL = &quot;PRO · 5h 刷新&quot;;
+const QUICK_PROMPT = &quot;請幫我整理今天要處理的待辦與優先順序&quot;;
+const CUSTOM_LINK_TITLE = &quot;駕艙&quot;;
+const CUSTOM_LINK_ICON = &quot;🚗&quot;;
+const CUSTOM_LINK_URL = &quot;https://lucshao.github.io/evoque-cockpit/&quot;;
+
+// 進階選填：如果你未來有電腦用 `agy usage --json` 把結果上傳到私人網址，填在這裡即可自動更新
+const USAGE_JSON_URL = &quot;&quot;;
+
+// ===== 本機狀態存取 =====
+const fm = FileManager.local();
+const statePath = fm.joinPath(fm.documentsDirectory(), &quot;antigravity_widget_state.json&quot;);
+
+function loadState() {
+  try {
+    if (fm.fileExists(statePath)) {
+      return JSON.parse(fm.readString(statePath));
+    }
+  } catch (_) {}
+  return { remainingPct: null, resetTime: &quot;&quot;, updatedAt: &quot;&quot; };
+}
+
+function saveState(st) {
+  fm.writeString(statePath, JSON.stringify(st));
+}
+
+async function fetchRemoteUsageIfConfigured(st) {
+  if (!USAGE_JSON_URL) return st;
+  try {
+    const req = new Request(USAGE_JSON_URL);
+    req.timeoutInterval = 8;
+    const data = await req.loadJSON();
+    // 支援簡易 { remainingPct: 82, resetTime: &quot;3h 10m&quot; } 格式
+    if (typeof data.remainingPct === &quot;number&quot;) {
+      st.remainingPct = Math.max(0, Math.min(100, Math.round(data.remainingPct)));
+      st.resetTime = data.resetTime || st.resetTime || &quot;&quot;;
+      const now = new Date();
+      st.updatedAt = formatHHMM(now);
+      saveState(st);
+    }
+  } catch (_) {}
+  return st;
+}
+
+function formatHHMM(d) {
+  const hh = String(d.getHours()).padStart(2, &quot;0&quot;);
+  const mm = String(d.getMinutes()).padStart(2, &quot;0&quot;);
+  return `${hh}:${mm}`;
+}
+
+function drawProgressBar(width, height, pct) {
+  const ctx = new DrawContext();
+  ctx.size = new Size(width, height);
+  ctx.opaque = false;
+  ctx.respectScreenScale = true;
+
+  // 背景軌道
+  const bgPath = new Path();
+  bgPath.addRoundedRect(new Rect(0, 0, width, height), height / 2, height / 2);
+  ctx.addPath(bgPath);
+  ctx.setFillColor(new Color(&quot;#253042&quot;));
+  ctx.fillPath();
+
+  // 進度填充
+  if (typeof pct === &quot;number&quot; &amp;&amp; pct &gt; 0) {
+    const fillW = Math.max(height, (width * Math.min(100, pct)) / 100);
+    const barColor = pct &gt;= 45 ? &quot;#38BDF8&quot; : pct &gt;= 20 ? &quot;#FBBF24&quot; : &quot;#F87171&quot;;
+    const fillPath = new Path();
+    fillPath.addRoundedRect(new Rect(0, 0, fillW, height), height / 2, height / 2);
+    ctx.addPath(fillPath);
+    ctx.setFillColor(new Color(barColor));
+    ctx.fillPath();
+  }
+  return ctx.getImage();
+}
+
+function buildActionTile(row, icon, title, subtitle, url, accentHex) {
+  const tile = row.addStack();
+  tile.layoutVertically();
+  tile.centerAlignContent();
+  tile.setPadding(8, 6, 8, 6);
+  tile.cornerRadius = 12;
+  tile.backgroundColor = new Color(&quot;#1A2332&quot;, 0.92);
+  tile.borderColor = new Color(accentHex, 0.35);
+  tile.borderWidth = 1;
+  tile.url = url;
+  tile.size = new Size(0, 56);
+
+  const iconRow = tile.addStack();
+  iconRow.addSpacer();
+  const iTxt = iconRow.addText(icon);
+  iTxt.font = Font.systemFont(17);
+  iconRow.addSpacer();
+
+  tile.addSpacer(2);
+
+  const tRow = tile.addStack();
+  tRow.addSpacer();
+  const tTxt = tRow.addText(title);
+  tTxt.font = Font.boldSystemFont(11.5);
+  tTxt.textColor = new Color(&quot;#F1F5F9&quot;);
+  tRow.addSpacer();
+
+  if (subtitle) {
+    const sRow = tile.addStack();
+    sRow.addSpacer();
+    const sTxt = sRow.addText(subtitle);
+    sTxt.font = Font.systemFont(8.5);
+    sTxt.textColor = new Color(&quot;#94A3B8&quot;);
+    sRow.addSpacer();
+  }
+  return tile;
+}
+
+async function createWidget(st) {
+  const w = new ListWidget();
+  w.setPadding(12, 14, 12, 14);
+  w.refreshAfterDate = new Date(Date.now() + 15 * 60 * 1000);
+
+  const grad = new LinearGradient();
+  grad.colors = [new Color(&quot;#0B1018&quot;), new Color(&quot;#141D2B&quot;)];
+  grad.locations = [0, 1];
+  w.backgroundGradient = grad;
+
+  // 第一列：標題、方案標籤、更新時間
+  const header = w.addStack();
+  header.centerAlignContent();
+
+  const dot = header.addText(&quot;●&quot;);
+  dot.font = Font.systemFont(9);
+  dot.textColor = new Color(&quot;#22D37A&quot;);
+  header.addSpacer(5);
+
+  const brand = header.addText(&quot;ANTIGRAVITY&quot;);
+  brand.font = Font.boldSystemFont(12);
+  brand.textColor = new Color(&quot;#F8FAFC&quot;);
+
+  header.addSpacer(6);
+
+  const badge = header.addStack();
+  badge.setPadding(2, 6, 2, 6);
+  badge.cornerRadius = 6;
+  badge.backgroundColor = new Color(&quot;#38BDF8&quot;, 0.16);
+  const badgeTxt = badge.addText(PLAN_LABEL);
+  badgeTxt.font = Font.boldSystemFont(8.5);
+  badgeTxt.textColor = new Color(&quot;#7DD3FC&quot;);
+
+  header.addSpacer();
+
+  const timeTxt = header.addText(st.updatedAt ? `更新 ${st.updatedAt}` : &quot;點用量條設定%&quot;);
+  timeTxt.font = Font.systemFont(9);
+  timeTxt.textColor = new Color(&quot;#94A3B8&quot;);
+
+  w.addSpacer(8);
+
+  // 第二列：用量進度條（點一下直接更新剩餘 %）
+  const usageBox = w.addStack();
+  usageBox.layoutVertically();
+  usageBox.setPadding(7, 10, 7, 10);
+  usageBox.cornerRadius = 11;
+  usageBox.backgroundColor = new Color(&quot;#162030&quot;, 0.9);
+  usageBox.borderColor = new Color(&quot;#334155&quot;, 0.65);
+  usageBox.borderWidth = 1;
+  usageBox.url = URLScheme.forRunningScript();
+
+  const uTop = usageBox.addStack();
+  uTop.centerAlignContent();
+  const uTitle = uTop.addText(&quot;剩餘用量&quot;);
+  uTitle.font = Font.mediumSystemFont(10.5);
+  uTitle.textColor = new Color(&quot;#CBD5E1&quot;);
+  uTop.addSpacer(6);
+  if (st.resetTime) {
+    const rTxt = uTop.addText(`↻ ${st.resetTime}`);
+    rTxt.font = Font.systemFont(9);
+    rTxt.textColor = new Color(&quot;#FBBF24&quot;);
+  }
+  uTop.addSpacer();
+
+  const pctLabel = typeof st.remainingPct === &quot;number&quot; ? `${st.remainingPct}%` : &quot;--%&quot;;
+  const pctTxt = uTop.addText(pctLabel);
+  pctTxt.font = Font.boldSystemFont(13);
+  pctTxt.textColor =
+    typeof st.remainingPct !== &quot;number&quot;
+      ? new Color(&quot;#94A3B8&quot;)
+      : st.remainingPct &gt;= 45
+        ? new Color(&quot;#7DD3FC&quot;)
+        : st.remainingPct &gt;= 20
+          ? new Color(&quot;#FCD34D&quot;)
+          : new Color(&quot;#FCA5A5&quot;);
+
+  usageBox.addSpacer(5);
+
+  const barImg = usageBox.addImage(drawProgressBar(300, 8, st.remainingPct));
+  barImg.imageSize = new Size(300, 8);
+  barImg.cornerRadius = 4;
+
+  w.addSpacer(8);
+
+  // 第三列：橫排 4 個常用快捷鍵
+  const actions = w.addStack();
+  actions.spacing = 7;
+
+  const promptUrl = `antigravity://open?prompt=${encodeURIComponent(QUICK_PROMPT)}`;
+
+  buildActionTile(actions, &quot;💬&quot;, &quot;進入對話&quot;, &quot;App&quot;, &quot;antigravity://open&quot;, &quot;#38BDF8&quot;);
+  buildActionTile(actions, &quot;⚡&quot;, &quot;快速提問&quot;, &quot;預填&quot;, promptUrl, &quot;#A78BFA&quot;);
+  buildActionTile(actions, &quot;📊&quot;, &quot;查用量&quot;, &quot;Settings&quot;, &quot;https://antigravity.google.com&quot;, &quot;#FBBF24&quot;);
+  buildActionTile(actions, CUSTOM_LINK_ICON, CUSTOM_LINK_TITLE, &quot;快捷&quot;, CUSTOM_LINK_URL, &quot;#34D399&quot;);
+
+  return w;
+}
+
+async function promptUpdateUsage(st) {
+  const alert = new Alert();
+  alert.title = &quot;更新 Antigravity 剩餘用量&quot;;
+  alert.message = &quot;官方目前未開放個人即時用量 API。\n你可以在 App 的 Settings &gt; Usage 查看後記錄在這裡：&quot;;
+  alert.addTextField(&quot;剩餘百分比（0-100，例如 82）&quot;, st.remainingPct !== null ? String(st.remainingPct) : &quot;&quot;);
+  alert.addTextField(&quot;重置時間（選填，例如 3h 20m）&quot;, st.resetTime || &quot;&quot;);
+  alert.addAction(&quot;儲存並更新桌面&quot;);
+  alert.addAction(&quot;開啟 Antigravity 查用量&quot;);
+  alert.addAction(&quot;直接進入對話&quot;);
+  alert.addCancelAction(&quot;取消&quot;);
+
+  const idx = await alert.presentAlert();
+  if (idx === 0) {
+    const raw = alert.textFieldValue(0).trim();
+    const num = parseInt(raw, 10);
+    if (!Number.isNaN(num)) {
+      st.remainingPct = Math.max(0, Math.min(100, num));
+    }
+    st.resetTime = alert.textFieldValue(1).trim();
+    st.updatedAt = formatHHMM(new Date());
+    saveState(st);
+  } else if (idx === 1) {
+    Safari.open(&quot;https://antigravity.google.com&quot;);
+  } else if (idx === 2) {
+    Safari.open(&quot;antigravity://open&quot;);
+  }
+  return st;
+}
+
+// ===== 主程式 =====
+let st = loadState();
+st = await fetchRemoteUsageIfConfigured(st);
+
+if (config.runsInWidget) {
+  const widget = await createWidget(st);
+  Script.setWidget(widget);
+} else {
+  st = await promptUpdateUsage(st);
+  const widget = await createWidget(st);
+  Script.setWidget(widget);
+  await widget.presentMedium();
+}
+Script.complete();
+</textarea>
+  </div>
+
+  <script>
+    const btn = document.getElementById('copy-btn');
+    const ta = document.getElementById('code');
+    const status = document.getElementById('status');
+
+    function fallbackCopy() {
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      try {
+        return document.execCommand('copy');
+      } catch (_) {
+        return false;
+      }
+    }
+
+    btn.addEventListener('click', async () => {
+      let ok = false;
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(ta.value);
+          ok = true;
+        } catch (_) {
+          ok = fallbackCopy();
+        }
+      } else {
+        ok = fallbackCopy();
+      }
+      if (ok) {
+        btn.classList.add('done');
+        btn.textContent = '✅ 已複製全部程式碼！';
+        status.textContent = '現在打開 Scriptable → 按右上角「+」貼上即可！';
+        setTimeout(() => {
+          btn.classList.remove('done');
+          btn.textContent = '📋 一鍵複製全部程式碼';
+        }, 3500);
+      } else {
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+        status.textContent = '已全選下方程式碼，請再按一次「拷貝」即可！';
+      }
+    });
+  </script>
+</body>
+</html>
