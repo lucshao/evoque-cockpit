@@ -905,10 +905,6 @@
     document.getElementById('radio-sub').textContent = tr.sub;
     document.getElementById('radio-play').textContent = state.radioPlaying ? '⏸' : '▶';
     document.getElementById('radio-play').classList.toggle('active', state.radioPlaying);
-
-    const muteBtn = document.getElementById('btn-mute');
-    muteBtn.textContent = state.muted ? '🔇 靜音' : '🔊 音效';
-    muteBtn.classList.toggle('active', !state.muted);
   }
 
   /* =========================================================
@@ -946,48 +942,6 @@
     document.getElementById('rotate-dismiss').addEventListener('click', () => {
       document.body.classList.add('ignore-portrait');
       resizeCanvas();
-    });
-
-    document.getElementById('btn-test-sound').addEventListener('click', () => {
-      const diag = document.getElementById('audio-diag');
-      const setDiag = (txt) => {
-        if (diag) { diag.textContent = txt; diag.classList.add('show'); }
-        showToast(`🔔 ${txt}`);
-      };
-      try {
-        state.muted = false;
-        const ctx = ensureAudio();
-        const ctxState = ctx ? ctx.state : 'none';
-        const asType = (navigator.audioSession && navigator.audioSession.type) ? navigator.audioSession.type : 'n/a';
-        setDiag(`測試中… Ctx:${ctxState} · AS:${asType}`);
-
-        let settled = false;
-        const timer = setTimeout(() => {
-          if (!settled) setDiag(`WAV:TIMEOUT · Ctx:${ctx ? ctx.state : 'none'} · AS:${asType}`);
-        }, 1200);
-
-        playHtmlWav('chime', 1.0).then((wavStatus) => {
-          settled = true;
-          clearTimeout(timer);
-          setDiag(`WAV:${wavStatus} · Ctx:${ctx ? ctx.state : 'none'} · AS:${asType}`);
-        });
-        render();
-      } catch (err) {
-        setDiag(`JS_ERR:${err?.name || ''} ${err?.message || err}`);
-      }
-    });
-
-    document.getElementById('btn-mute').addEventListener('click', () => {
-      state.muted = !state.muted;
-      if (!state.muted) {
-        ensureAudio();
-        playChime([783.99, 1046.5], 0.16);
-        showToast('🔊 音效已開啟');
-      } else {
-        showToast('🔇 已靜音');
-      }
-      updateFanAudio();
-      render();
     });
 
     document.getElementById('btn-engine').addEventListener('click', () => {
