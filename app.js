@@ -652,12 +652,17 @@
   /* =========================================================
      PANORAMIC WINDSHIELD CANVAS: SPRAY JETS, FOAM, RAIN & WIPERS
      ========================================================= */
+  const roadCanvas = document.getElementById('road-canvas');
+  const rctx = roadCanvas.getContext('2d');
   const canvas = document.getElementById('windshield-canvas');
   const wctx = canvas.getContext('2d');
   let cw = 960, ch = 220;
   let droplets = [];
   let sprayParticles = [];
   let sprayFrames = 0;
+
+  let roadSpeed = 0; // km/h (-14..65)
+  let roadOffset = 0; // continuous scrolling phase (0..1)
 
   let wiperAngle = 0;
   let wiperDir = 1;
@@ -674,8 +679,149 @@
     canvas.width = Math.round(cw * dpr);
     canvas.height = Math.round(ch * dpr);
     wctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    roadCanvas.width = Math.round(cw * dpr);
+    roadCanvas.height = Math.round(ch * dpr);
+    rctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
   window.addEventListener('resize', resizeCanvas);
+
+  /* Perspective infinite highway overlay strictly clipped above the red Evoque hood */
+  function drawInfiniteRoad() {
+    const targetSpeed = (state.engineOn && state.gear === 'D')
+      ? 65
+      : (state.engineOn && state.gear === 'R')
+        ? -14
+        : 0;
+
+    roadSpeed += (targetSpeed - roadSpeed) * (targetSpeed === 0 ? 0.08 : 0.045);
+    if (Math.abs(roadSpeed) < 0.25 && targetSpeed === 0) roadSpeed = 0;
+
+    // Update live speedometer needle & digital readout smoothly
+    const spdEl = document.getElementById('needle-spd');
+    if (spdEl) {
+      const spdFrac = Math.min(1, Math.abs(roadSpeed) / 110);
+      const deg = -125 + spdFrac * 210;
+      spdEl.style.transform = `rotate(${deg}deg)`;
+    }
+    const homeGearEl = document.getElementById('home-gear');
+    if (homeGearEl) {
+      const kmh = Math.round(Math.abs(roadSpeed));
+      homeGearEl.textContent = kmh > 0 ? `${state.gear} · ${kmh} km/h` : `${state.gear} 檔`;
+    }
+    if (!state.washerActive && state.wiperMode === 0) {
+      const subEl = document.getElementById('cluster-sub');
+      if (subEl) {
+        const kmh = Math.round(Math.abs(roadSpeed));
+        subEl.textContent = kmh > 0
+          ? `${kmh} KM/H`
+          : (state.climatePower ? `${state.driverTemp}°C` : 'EVOQUE');
+      }
+    }
+
+    rctx.clearRect(0, 0, cw, ch);
+    if (Math.abs(roadSpeed) < 0.4) return;
+
+    // Advance infinite scrolling offset
+    roadOffset = (roadOffset + roadSpeed * 0.00058 + 10) % 1;
+    const speedAlpha = Math.min(1, Math.abs(roadSpeed) / 28);
+    const curveShift = -state.steerAngle * cw * 0.0028;
+
+    // Road trapezoid geometry matching evoque_windshield_red (center 55%)
+    const vpX = cw * 0.515 + curveShift * 0.6;
+    const vpY = ch * 0.0;
+    const botY = ch * 0.72; // hood top edge starts ~63% middle, dips down at sides
+
+    rctx.save();
+    // Clip cleanly to the highway zone ABOVE the red Evoque hood contour
+    rctx.beginPath();
+    rctx.moveTo(0, ch * 0.02);
+    rctx.lineTo(cw, ch * 0.02);
+    rctx.lineTo(cw, ch * 0.9);
+    // Curve over the sculpted red hood so road never overlaps red paint!
+    rctx.quadraticCurveTo(cw * 0.78, ch * 0.67, cw * 0.5, ch * 0.64);
+    rctx.quadraticCurveTo(cw * 0.22, ch * 0.67, 0, ch * 0.9);
+    rctx.closePath();
+    rctx.clip();
+
+    // Subtle scrolling asphalt perspective shimmer bands
+    const segCount = 12;
+    for (let i = 0; i < segCount; i++) {
+      const z0 = ((i + roadOffset) % segCount) / segCount;
+      const z1 = Math.min(1, z0 + 1 / segCount);
+      const p0 = Math.pow(z0, 2.15);
+      const p1 = Math.pow(z1, 2.15);
+      const y0 = vpY + (botY - vpY) * p0;
+      const y1 = vpY + (botY - vpY) * p1;
+      const lw0 = cw * (0.13 + p0 * 0.42);
+      const lw1 = cw * (0.13 + p1 * 0.42);
+      const rw0 = cw * (0.09 + p0 * 0.36);
+      const rw1 = cw * (0.09 + p1 * 0.36);
+      const cx0 = vpX - curveShift * (1 - p0) * 0.45;
+      const cx1 = vpX - curveShift * (1 - p1) * 0.45;
+
+      // Alternating subtle sunlit/shaded asphalt band for smooth forward motion
+      if (i % 2 === 0) {
+        rctx.fillStyle = `rgba(38, 44, 52, ${0.22 * speedAlpha * (0.25 + p0 * 0.75)})`;
+        rctx.beginPath();
+        rctx.moveTo(cx0 - lw0, y0);
+        rctx.lineTo(cx0 + rw0, y0);
+        rctx.lineTo(cx1 + rw1, y1);
+        rctx.lineTo(cx1 - lw1, y1);
+        rctx.closePath();
+        rctx.fill();
+      }
+    }
+
+    // Scrolling double-yellow center dashes + white edge dashes + guardrail posts
+    const markCount = 14;
+    for (let i = 0; i < markCount; i++) {
+      const z = ((i + roadOffset) % markCount) / markCount;
+      const p = Math.pow(z, 2.25);
+      const pNext = Math.pow(Math.min(1, z + 0.036), 2.25);
+      if (p < 0.04) continue;
+
+      const y = vpY + (ch * 0.92 - vpY) * p;
+      const yN = vpY + (ch * 0.92 - vpY) * pNext;
+      const cx = vpX - curveShift * (1 - p) * 0.4;
+      const cxN = vpX - curveShift * (1 - pNext) * 0.4;
+
+      // Double yellow center line rushing forward
+      const centerX = cx - cw * (0.01 + p * 0.14);
+      const centerXN = cxN - cw * (0.01 + pNext * 0.14);
+      const sep = 1.5 + p * 4.5;
+      rctx.strokeStyle = `rgba(255, 198, 62, ${0.72 * speedAlpha * Math.min(1, p * 2.5)})`;
+      rctx.lineWidth = 1.2 + p * 3.8;
+      rctx.beginPath();
+      rctx.moveTo(centerX - sep, y);
+      rctx.lineTo(centerXN - sep, yN);
+      rctx.moveTo(centerX + sep, y);
+      rctx.lineTo(centerXN + sep, yN);
+      rctx.stroke();
+
+      // White left & right lane edge dashes
+      const leftX = cx - cw * (0.14 + p * 0.56);
+      const leftXN = cxN - cw * (0.14 + pNext * 0.56);
+      const rightX = cx + cw * (0.10 + p * 0.46);
+      const rightXN = cxN + cw * (0.10 + pNext * 0.46);
+      rctx.strokeStyle = `rgba(245, 250, 255, ${0.68 * speedAlpha * Math.min(1, p * 2.5)})`;
+      rctx.lineWidth = 1.0 + p * 3.2;
+      rctx.beginPath();
+      rctx.moveTo(leftX, y);
+      rctx.lineTo(leftXN, yN);
+      rctx.moveTo(rightX, y);
+      rctx.lineTo(rightXN, yN);
+      rctx.stroke();
+
+      // Guardrail wooden posts along right & left shoulders rushing by
+      const postH = 4 + p * 24;
+      const postW = 1.4 + p * 5.2;
+      rctx.fillStyle = `rgba(92, 82, 68, ${0.55 * speedAlpha * Math.min(1, p * 2)})`;
+      rctx.fillRect(rightX + (4 + p * 20), y - postH, postW, postH);
+      rctx.fillRect(leftX - (6 + p * 22), y - postH * 0.85, postW * 0.9, postH * 0.85);
+    }
+
+    rctx.restore();
+  }
 
   function addWasherSpray() {
     sprayFrames = 64;
@@ -740,6 +886,7 @@
   }
 
   function tickWindshield() {
+    drawInfiniteRoad();
     wctx.clearRect(0, 0, cw, ch);
 
     if (state.rainOn && Math.random() < 0.72) {
@@ -810,9 +957,14 @@
       }
     }
 
-    const speed = state.wiperMode === 2 ? 0.058 : state.wiperMode === 1 ? 0.032 : 0.042;
-    const shouldMove = wiperMoving || state.wiperMode > 0 || state.autoWipeCount > 0;
+    const speed = state.wiperMode === 2 ? 0.068 : state.wiperMode === 1 ? 0.025 : 0.048;
+    const shouldMove = state.wiperMode > 0 || state.autoWipeCount > 0 || wiperAngle > 0.001;
     if (shouldMove) {
+      if (state.wiperMode === 0 && state.autoWipeCount === 0) {
+        // Returning directly to parked position and stopping
+        wiperPauseFrames = 0;
+        wiperDir = -1;
+      }
       if (wiperPauseFrames > 0) {
         wiperPauseFrames--;
       } else {
@@ -827,15 +979,25 @@
           lastSwishSide = 0;
           if (state.autoWipeCount > 0) {
             state.autoWipeCount--;
-            if (state.autoWipeCount === 0 && state.wiperMode === 0) {
-              wiperMoving = false;
+            if (state.autoWipeCount === 0) {
               state.washerActive = false;
             }
-          } else if (state.wiperMode === 1) {
-            wiperPauseFrames = 26;
+          }
+          if (state.wiperMode === 0 && state.autoWipeCount === 0) {
+            wiperMoving = false;
+            wiperPauseFrames = 0;
+            state.washerActive = false;
+          } else if (state.wiperMode === 1 && state.autoWipeCount === 0) {
+            wiperPauseFrames = 30;
           }
         }
       }
+    } else {
+      wiperAngle = 0;
+      wiperDir = 1;
+      wiperMoving = false;
+      wiperPauseFrames = 0;
+      state.washerActive = false;
     }
 
     const p1x = cw * 0.36, p2x = cw * 0.69, py = ch * 0.99;
@@ -880,10 +1042,8 @@
     });
     document.getElementById('cluster-gear').textContent = state.gear;
 
-    const rpmDeg = state.engineOn ? (state.gear === 'D' ? -30 : state.gear === 'R' ? -55 : -82) : -125;
-    const spdDeg = state.engineOn && state.gear === 'D' ? -38 : state.engineOn && state.gear === 'R' ? -96 : -125;
+    const rpmDeg = state.engineOn ? (state.gear === 'D' ? -24 : state.gear === 'R' ? -55 : -82) : -125;
     document.getElementById('needle-rpm').style.transform = `rotate(${rpmDeg}deg)`;
-    document.getElementById('needle-spd').style.transform = `rotate(${spdDeg}deg)`;
 
     const wsImg = document.getElementById('windshield-img');
     wsImg.classList.toggle('driving', state.engineOn && state.gear === 'D');
@@ -994,9 +1154,23 @@
     arm.classList.add('flick-down');
     state.wiperMode = (state.wiperMode + 1) % 3;
     playClick(760 + state.wiperMode * 160, 0.06, 0.2);
-    if (state.wiperMode > 0) wiperMoving = true;
-    const labels = ['雨刷已關閉', '🌧 雨刷：慢速', '🌧 雨刷：高速'];
-    showToast(`撥桿往下：${labels[state.wiperMode]}`);
+    if (state.wiperMode === 1) {
+      wiperMoving = true;
+      wiperPauseFrames = 0;
+      showToast('撥桿往下（第 1 下）：🌧 雨刷慢刷');
+    } else if (state.wiperMode === 2) {
+      wiperMoving = true;
+      wiperPauseFrames = 0;
+      showToast('撥桿往下（第 2 下）：🌧 雨刷快刷');
+    } else {
+      // 3rd press: STOP cleanly and return blades to bottom park
+      state.autoWipeCount = 0;
+      state.washerActive = false;
+      wiperPauseFrames = 0;
+      wiperMoving = false;
+      if (wiperAngle > 0.001) wiperDir = -1;
+      showToast('撥桿往下（第 3 下）：雨刷停止');
+    }
     render();
     setTimeout(() => arm.classList.remove('flick-down'), 260);
   }

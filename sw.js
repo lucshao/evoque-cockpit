@@ -1,4 +1,4 @@
-const CACHE_NAME = 'evoque-cockpit-v8';
+const CACHE_NAME = 'evoque-cockpit-v9';
 const ASSETS = [
   './',
   './index.html',
