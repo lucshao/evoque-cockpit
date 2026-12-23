@@ -1,0 +1,25 @@
+{
+  "name": "Evoque 2017 駕艙模擬器",
+  "short_name": "Evoque 駕艙",
+  "description": "專為小朋友設計的 2017 Range Rover Evoque 左駕三螢幕互動中控台模擬器",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0b0d10",
+  "theme_color": "#0b0d10",
+  "lang": "zh-TW",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
