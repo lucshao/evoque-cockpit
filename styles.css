@@ -162,7 +162,7 @@ html, body {
   width: 104%;
   height: 108%;
   object-fit: cover;
-  object-position: center 68%;
+  object-position: center 55%;
   transition: transform 0.25s ease-out;
 }
 .windshield-img.driving { animation: roadCruise 3.4s ease-in-out infinite alternate; }

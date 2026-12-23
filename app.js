@@ -56,6 +56,7 @@
   let audioCtx = null;
   let masterOut = null;
   let audioUnlocked = false;
+  let isPageHidden = false;
   let fanGain = null;
   let fanNode = null;
   let radioTimer = null;
@@ -63,12 +64,79 @@
   let blinkerPhase = false;
   let parkBeepTimer = null;
 
-  // Force iOS 17+ Safari / WKWebView to use media playback session (ignores Ring/Silent switch!)
-  try {
-    if (navigator.audioSession && 'type' in navigator.audioSession) {
-      navigator.audioSession.type = 'playback';
+  function setAudioSessionType(type) {
+    try {
+      if (navigator.audioSession && 'type' in navigator.audioSession) {
+        navigator.audioSession.type = type;
+      }
+    } catch (_) {}
+  }
+
+  function stopFanNodeNow() {
+    if (fanGain && audioCtx) {
+      try {
+        fanGain.gain.cancelScheduledValues(audioCtx.currentTime);
+        fanGain.gain.setValueAtTime(0, audioCtx.currentTime);
+      } catch (_) {}
     }
-  } catch (_) {}
+    if (fanNode) {
+      try { fanNode.stop(); } catch (_) {}
+      try { fanNode.disconnect(); } catch (_) {}
+      fanNode = null;
+    }
+    if (fanGain) {
+      try { fanGain.disconnect(); } catch (_) {}
+      fanGain = null;
+    }
+  }
+
+  function stopAllBackgroundAudio() {
+    isPageHidden = true;
+    // 1. Kill looping AC fan node immediately
+    stopFanNodeNow();
+    // 2. Stop all recurring sound timers
+    if (blinkerTimer) { clearInterval(blinkerTimer); blinkerTimer = null; }
+    if (radioTimer) { clearInterval(radioTimer); radioTimer = null; }
+    if (parkBeepTimer) { clearInterval(parkBeepTimer); parkBeepTimer = null; }
+    // 3. Pause & reset HTML5 <audio> element
+    try {
+      const el = document.getElementById('sfx-player');
+      if (el) { el.pause(); el.currentTime = 0; }
+    } catch (_) {}
+    // 4. Suspend Web AudioContext so nothing plays in background
+    if (audioCtx && audioCtx.state === 'running') {
+      try { audioCtx.suspend().catch(() => {}); } catch (_) {}
+    }
+    // 5. Release iOS media playback session so iOS stops keeping audio alive
+    setAudioSessionType('auto');
+  }
+
+  function resumeForegroundAudio() {
+    if (document.hidden) return;
+    isPageHidden = false;
+    setAudioSessionType('playback');
+    if (audioCtx && audioCtx.state === 'suspended') {
+      try { audioCtx.resume().catch(() => {}); } catch (_) {}
+    }
+    updateFanAudio();
+    syncBlinkerTimer();
+    syncRadioTimer();
+    syncReverseBeep();
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopAllBackgroundAudio();
+    else resumeForegroundAudio();
+  });
+  window.addEventListener('pagehide', stopAllBackgroundAudio);
+  window.addEventListener('freeze', stopAllBackgroundAudio);
+  window.addEventListener('blur', stopAllBackgroundAudio);
+  window.addEventListener('beforeunload', stopAllBackgroundAudio);
+  window.addEventListener('pageshow', resumeForegroundAudio);
+  window.addEventListener('focus', resumeForegroundAudio);
+
+  // Use media playback session while active in foreground (ignores iOS Ring/Silent switch)
+  setAudioSessionType('playback');
 
   /* Pure-JS 16-bit PCM WAV generator -> data:audio/wav;base64,...
      Works reliably via HTML5 <audio> even when Web Audio API is muted in some iOS WebViews */
@@ -206,11 +274,9 @@
   }
 
   function playHtmlWav(name, volume = 1.0) {
-    if (state.muted) return Promise.resolve('muted');
+    if (state.muted || isPageHidden || document.hidden) return Promise.resolve('muted');
     try {
-      if (navigator.audioSession && 'type' in navigator.audioSession) {
-        navigator.audioSession.type = 'playback';
-      }
+      setAudioSessionType('playback');
       buildWavClip(name);
       const blobUrl = wavBlobCache[name];
       const dataUrl = wavCache[name];
@@ -237,11 +303,8 @@
   }
 
   function ensureAudio() {
-    try {
-      if (navigator.audioSession && 'type' in navigator.audioSession) {
-        navigator.audioSession.type = 'playback';
-      }
-    } catch (_) {}
+    if (isPageHidden || document.hidden) return null;
+    setAudioSessionType('playback');
     if (!audioCtx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
@@ -468,11 +531,9 @@
   }
 
   function updateFanAudio() {
-    const active = state.climatePower && state.fanLevel > 0 && !state.muted;
+    const active = state.climatePower && state.fanLevel > 0 && !state.muted && !isPageHidden && !document.hidden;
     if (!active) {
-      if (fanGain && audioCtx) {
-        fanGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.15);
-      }
+      stopFanNodeNow();
       return;
     }
     const ctx = ensureAudio();
@@ -493,16 +554,17 @@
       fanNode.start();
     }
     const level = 0.04 + state.fanLevel * 0.022;
-    fanGain.gain.setTargetAtTime(level, ctx.currentTime, 0.15);
+    fanGain.gain.setTargetAtTime(level, ctx.currentTime, 0.12);
   }
 
   function syncBlinkerTimer() {
-    const needBlink = state.hazardOn || state.signal !== null;
+    const needBlink = (state.hazardOn || state.signal !== null) && !isPageHidden && !document.hidden;
     if (needBlink && !blinkerTimer) {
       blinkerPhase = true;
       applyBlinkVisual();
       playClick(1160, 0.035, 0.18);
       blinkerTimer = setInterval(() => {
+        if (isPageHidden || document.hidden) return;
         blinkerPhase = !blinkerPhase;
         applyBlinkVisual();
         playClick(blinkerPhase ? 1160 : 840, 0.035, 0.18);
@@ -523,11 +585,12 @@
   }
 
   function syncRadioTimer() {
-    document.getElementById('eq-bars').classList.toggle('playing', state.radioPlaying);
-    if (state.radioPlaying && !radioTimer) {
+    document.getElementById('eq-bars').classList.toggle('playing', state.radioPlaying && !isPageHidden);
+    const shouldPlay = state.radioPlaying && !isPageHidden && !document.hidden;
+    if (shouldPlay && !radioTimer) {
       let step = 0;
       const playStep = () => {
-        if (!state.radioPlaying) return;
+        if (!state.radioPlaying || isPageHidden || document.hidden) return;
         const notes = TRACKS[state.radioTrack].notes;
         const freq = notes[step % notes.length];
         step++;
@@ -554,17 +617,17 @@
       };
       playStep();
       radioTimer = setInterval(playStep, 460);
-    } else if (!state.radioPlaying && radioTimer) {
+    } else if (!shouldPlay && radioTimer) {
       clearInterval(radioTimer);
       radioTimer = null;
     }
   }
 
   function syncReverseBeep() {
-    const active = state.engineOn && state.gear === 'R' && !state.muted;
+    const active = state.engineOn && state.gear === 'R' && !state.muted && !isPageHidden && !document.hidden;
     if (active && !parkBeepTimer) {
       parkBeepTimer = setInterval(() => {
-        if (state.engineOn && state.gear === 'R') {
+        if (state.engineOn && state.gear === 'R' && !isPageHidden && !document.hidden) {
           playClick(1480, 0.09, 0.14);
         }
       }, 950);
