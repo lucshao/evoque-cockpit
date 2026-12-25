@@ -1145,18 +1145,36 @@ html, body {
   .zone-passenger { flex: 0 0 25%; }
 
   .hud-brand { font-size: 8.5px; padding: 2px 8px; }
-  .driver-cluster { top: 2.5%; left: 7%; width: 86%; height: 29%; padding: 3px 8px; }
-  .gauge-slot { width: 39%; max-width: 58px; }
-  .gauge { max-width: 52px; }
+  .driver-cluster { top: 2%; left: 7%; width: 86%; height: 29.5%; padding: 2px 7px; }
+  .gauge-slot { width: 39%; height: 100%; max-width: 58px; }
+  .gauge { width: auto; height: 92%; max-width: 52px; aspect-ratio: 1; }
   .steering-wrap { width: 64%; bottom: -16%; left: 45%; }
-  .signal-btn { top: calc(100% + 5px); width: 54px; height: 34px; font-size: 16px; border-radius: 10px; }
+  .signal-btn {
+    top: calc(100% + 4px);
+    width: clamp(46px, 6.2vw, 54px);
+    height: clamp(26px, 8.8vh, 34px);
+    font-size: clamp(13px, 4vh, 16px);
+    border-radius: 9px;
+  }
   .signal-corner-l { left: 1px; }
   .signal-corner-r { right: 1px; }
-  .stalk-assembly { width: 76px; bottom: 5%; right: 2%; padding: 4px 3px 5px; gap: 3px; }
-  .stalk-btn { min-height: 32px; font-size: 10.5px; }
-  .stalk-lever-visual { height: 15px; }
-  .stalk-arm { width: 46px; height: 9px; }
-  .stalk-status { font-size: 8px; }
+  .stalk-assembly {
+    width: clamp(68px, 9vw, 76px);
+    bottom: 2%;
+    right: 2%;
+    padding: 3px 3px 4px;
+    gap: 2px;
+    border-radius: 11px;
+  }
+  .stalk-btn {
+    min-height: 0;
+    height: clamp(22px, 7.2vh, 29px);
+    font-size: clamp(9px, 2.8vh, 10.5px);
+    border-radius: 7px;
+  }
+  .stalk-lever-visual { height: clamp(8px, 3vh, 13px); }
+  .stalk-arm { width: 44px; height: 8px; }
+  .stalk-status { font-size: clamp(7px, 2.1vh, 8px); line-height: 1.05; }
   .rr-wordmark { font-size: 6px; }
 
   .console-inner { gap: 4px; padding: 0; }
@@ -1204,4 +1222,19 @@ html, body {
 @media (max-width: 900px) {
   .terrain-btn { padding: 3px 4px; font-size: 9px; }
   .gear-pill { width: 26px; }
+}
+
+/* Ultra-short Safari landscape bar safeguard (e.g., 844x320) */
+@media (max-height: 350px) {
+  .climate-unit { padding: 2px 5px; gap: 3px; }
+  .temp-dial-box { gap: 2px; }
+  .temp-dial { height: 24px; }
+  .dial-step { width: 20px; height: 20px; font-size: 13px; }
+  .dial-readout { font-size: 8px; line-height: 1; }
+  .climate-center { gap: 2px; }
+  .climate-lcd { height: 20px; }
+  .climate-btns { min-height: 22px; }
+  .incontrol-screen { flex: 0 0 34%; min-height: 60px; }
+  .button-strip { min-height: 32px; }
+  .lower-console { min-height: 28px; }
 }
