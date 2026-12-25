@@ -397,34 +397,34 @@ html, body {
 .cluster-gear { font-size: 16px; font-weight: 800; color: #f4f7fb; line-height: 1; }
 .cluster-sub { font-size: 7.5px; color: var(--amber); letter-spacing: 0.04em; white-space: nowrap; }
 
-/* Corner-mounted Turn Signal Switches (bottom-left of RPM / bottom-right of KM/H) */
+/* Enlarged Turn Signal Switches cleanly BELOW the left/right circular gauges (zero overlap) */
 .signal-btn {
   position: absolute;
-  bottom: -14px;
-  width: 40px;
-  height: 34px;
-  border-radius: 10px;
-  border: 1.5px solid rgba(255, 255, 255, 0.3);
+  top: calc(100% + 9px);
+  width: 66px;
+  height: 48px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(255, 255, 255, 0.34);
   background: linear-gradient(180deg, #323c48, #161b22);
   color: #e8eff8;
-  font-size: 15px;
+  font-size: 20px;
   font-weight: 800;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   z-index: 16;
-  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.2);
   transition: transform 0.1s, border-color 0.15s, background 0.15s, opacity 0.25s;
 }
-.signal-corner-l { left: -14px; }
-.signal-corner-r { right: -14px; }
-.signal-btn:active { transform: scale(0.92); }
+.signal-corner-l { left: 2px; }
+.signal-corner-r { right: 2px; }
+.signal-btn:active { transform: scale(0.93); }
 .signal-btn.active {
-  background: linear-gradient(180deg, rgba(34, 211, 122, 0.42), rgba(14, 122, 68, 0.55));
+  background: linear-gradient(180deg, rgba(34, 211, 122, 0.44), rgba(14, 122, 68, 0.58));
   border-color: var(--evoque-green);
   color: #caffdf;
-  box-shadow: 0 0 14px rgba(34, 211, 122, 0.65);
+  box-shadow: 0 0 16px rgba(34, 211, 122, 0.68);
 }
 
 /* Steering Wheel with Authentic RANGE ROVER Emblem */
@@ -499,7 +499,7 @@ html, body {
 .stalk-assembly {
   position: absolute;
   right: 2%;
-  bottom: 14%;
+  bottom: 9%;
   z-index: 15;
   display: flex;
   flex-direction: column;
@@ -1108,14 +1108,14 @@ html, body {
   .zone-passenger { flex: 0 0 25%; }
 
   .hud-brand { font-size: 8.5px; padding: 2px 8px; }
-  .driver-cluster { top: 4%; left: 7%; width: 86%; height: 31%; padding: 3px 8px; }
-  .gauge-slot { width: 39%; max-width: 60px; }
-  .gauge { max-width: 54px; }
+  .driver-cluster { top: 2.5%; left: 7%; width: 86%; height: 29%; padding: 3px 8px; }
+  .gauge-slot { width: 39%; max-width: 58px; }
+  .gauge { max-width: 52px; }
   .steering-wrap { width: 64%; bottom: -16%; left: 45%; }
-  .signal-btn { bottom: -12px; width: 32px; height: 26px; font-size: 12px; border-radius: 8px; }
-  .signal-corner-l { left: -12px; }
-  .signal-corner-r { right: -12px; }
-  .stalk-assembly { width: 76px; bottom: 10%; right: 2%; padding: 4px 3px 5px; gap: 3px; }
+  .signal-btn { top: calc(100% + 5px); width: 54px; height: 34px; font-size: 16px; border-radius: 10px; }
+  .signal-corner-l { left: 1px; }
+  .signal-corner-r { right: 1px; }
+  .stalk-assembly { width: 76px; bottom: 5%; right: 2%; padding: 4px 3px 5px; gap: 3px; }
   .stalk-btn { min-height: 32px; font-size: 10.5px; }
   .stalk-lever-visual { height: 15px; }
   .stalk-arm { width: 46px; height: 9px; }
