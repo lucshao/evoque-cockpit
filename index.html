@@ -65,12 +65,15 @@
         <div class="dash-zone zone-driver" id="panel-left">
           <img class="zone-bg" src="./assets/left_driver.jpg" alt="駕駛座左駕儀表板" />
 
-          <!-- Dual instrument cluster -->
+          <!-- Dual instrument cluster with corner-mounted turn signal switches -->
           <div class="driver-cluster" aria-label="儀表板">
-            <div class="gauge">
-              <div class="gauge-needle" id="needle-rpm"></div>
-              <div class="gauge-hub"></div>
-              <span class="gauge-label">RPM</span>
+            <div class="gauge-slot">
+              <div class="gauge">
+                <div class="gauge-needle" id="needle-rpm"></div>
+                <div class="gauge-hub"></div>
+                <span class="gauge-label">RPM</span>
+              </div>
+              <button class="signal-btn signal-corner-l" id="sig-l" type="button" aria-label="左轉方向燈" title="左轉燈">◀</button>
             </div>
             <div class="cluster-mid">
               <div class="blinkers">
@@ -80,18 +83,14 @@
               <div class="cluster-gear" id="cluster-gear">P</div>
               <div class="cluster-sub" id="cluster-sub">EVOQUE</div>
             </div>
-            <div class="gauge">
-              <div class="gauge-needle" id="needle-spd"></div>
-              <div class="gauge-hub"></div>
-              <span class="gauge-label">KM/H</span>
+            <div class="gauge-slot">
+              <div class="gauge">
+                <div class="gauge-needle" id="needle-spd"></div>
+                <div class="gauge-hub"></div>
+                <span class="gauge-label">KM/H</span>
+              </div>
+              <button class="signal-btn signal-corner-r" id="sig-r" type="button" aria-label="右轉方向燈" title="右轉燈">▶</button>
             </div>
-          </div>
-
-          <!-- Turn signal left column quick pad -->
-          <div class="signal-pad" aria-label="方向燈">
-            <span class="stalk-tag">方向燈</span>
-            <button class="signal-btn" id="sig-l" type="button" aria-label="左轉方向燈">◀</button>
-            <button class="signal-btn" id="sig-r" type="button" aria-label="右轉方向燈">▶</button>
           </div>
 
           <!-- Interactive Steering Wheel with authentic RANGE ROVER emblem -->
@@ -198,13 +197,9 @@
 
                 <div class="screen-pane" id="pane-camera">
                   <div class="cam-view">
-                    <svg viewBox="0 0 300 90" preserveAspectRatio="none">
-                      <line x1="88" y1="88" x2="122" y2="28" stroke="#22d37a" stroke-width="3" />
-                      <line x1="212" y1="88" x2="178" y2="28" stroke="#22d37a" stroke-width="3" />
-                      <line x1="108" y1="62" x2="192" y2="62" stroke="#ffab2e" stroke-width="2" stroke-dasharray="6 4" />
-                      <line x1="94" y1="78" x2="206" y2="78" stroke="#ff3b30" stroke-width="2.5" />
-                    </svg>
-                    <span class="cam-label">倒車顯影 · 請注意後方</span>
+                    <canvas id="camera-canvas"></canvas>
+                    <span class="cam-rec">● CAM</span>
+                    <span class="cam-label" id="cam-label">倒車顯影 · 請注意後方</span>
                   </div>
                 </div>
 
@@ -293,7 +288,7 @@
               </div>
             </div>
 
-            <!-- Lower Console: Rotary Gear Selector + Terrain Response + Seat Heaters -->
+            <!-- Lower Console: Rotary Gear Selector + Terrain Response -->
             <div class="lower-console">
               <div class="gear-cluster">
                 <div class="rotary-shifter" id="rotary-shifter" title="Evoque 升降排檔旋鈕">P</div>
@@ -310,8 +305,6 @@
                 <button class="terrain-btn" data-terrain="grass" type="button">雪地</button>
                 <button class="terrain-btn" data-terrain="mud" type="button">泥地</button>
                 <button class="terrain-btn" data-terrain="sand" type="button">沙地</button>
-                <button class="seat-btn" id="seat-l" type="button">座L 關</button>
-                <button class="seat-btn" id="seat-r" type="button">座R 關</button>
               </div>
             </div>
 
@@ -345,6 +338,6 @@
     </section>
   </main>
 
-  <script src="./app.js"></script>
+  <script src="./app.js?v=10"></script>
 </body>
 </html>

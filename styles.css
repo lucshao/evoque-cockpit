@@ -336,27 +336,36 @@ html, body {
 }
 
 /* =========================================================
-   DRIVER ZONE (Left 28%): Gauges + Big Signal/Stalk + Wheel
+   DRIVER ZONE (Left 28%): Gauges + Corner Signals + Stalk + Wheel
    ========================================================= */
 .driver-cluster {
   position: absolute;
-  top: 5%;
-  left: 16%;
-  width: 66%;
-  height: 29%;
+  top: 4%;
+  left: 7%;
+  width: 86%;
+  height: 31%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 4px 8px;
-  border-radius: 12px;
+  padding: 4px 12px;
+  border-radius: 14px;
   background: radial-gradient(circle at 50% 60%, rgba(16, 22, 32, 0.93), rgba(5, 7, 10, 0.97));
   border: 1px solid rgba(255, 255, 255, 0.16);
   box-shadow: inset 0 0 16px rgba(0, 0, 0, 0.92);
-  z-index: 5;
+  z-index: 14;
+  overflow: visible;
+}
+.gauge-slot {
+  position: relative;
+  width: 39%;
+  max-width: 84px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 .gauge {
   position: relative;
-  width: 39%;
+  width: 100%;
   max-width: 78px;
   aspect-ratio: 1;
   border-radius: 50%;
@@ -388,42 +397,34 @@ html, body {
 .cluster-gear { font-size: 16px; font-weight: 800; color: #f4f7fb; line-height: 1; }
 .cluster-sub { font-size: 7.5px; color: var(--amber); letter-spacing: 0.04em; white-space: nowrap; }
 
-/* Big Turn Signal Pad */
-.signal-pad {
-  position: absolute;
-  left: 3%;
-  bottom: 22%;
-  z-index: 14;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  background: rgba(12, 16, 22, 0.86);
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  border-radius: 12px;
-  padding: 6px 5px;
-}
-.signal-pad .stalk-tag { font-size: 10px; font-weight: 700; color: #c7d2df; white-space: nowrap; }
+/* Corner-mounted Turn Signal Switches (bottom-left of RPM / bottom-right of KM/H) */
 .signal-btn {
-  width: 44px;
-  height: 40px;
-  border-radius: 9px;
-  border: 1.5px solid rgba(255, 255, 255, 0.26);
-  background: linear-gradient(180deg, #323a44, #1b2028);
+  position: absolute;
+  bottom: -14px;
+  width: 40px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(255, 255, 255, 0.3);
+  background: linear-gradient(180deg, #323c48, #161b22);
   color: #e8eff8;
-  font-size: 16px;
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 800;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  z-index: 16;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transition: transform 0.1s, border-color 0.15s, background 0.15s, opacity 0.25s;
 }
-.signal-btn:active { transform: scale(0.93); }
+.signal-corner-l { left: -14px; }
+.signal-corner-r { right: -14px; }
+.signal-btn:active { transform: scale(0.92); }
 .signal-btn.active {
-  background: rgba(34, 211, 122, 0.3);
+  background: linear-gradient(180deg, rgba(34, 211, 122, 0.42), rgba(14, 122, 68, 0.55));
   border-color: var(--evoque-green);
-  color: var(--evoque-green);
-  box-shadow: 0 0 12px rgba(34, 211, 122, 0.5);
+  color: #caffdf;
+  box-shadow: 0 0 14px rgba(34, 211, 122, 0.65);
 }
 
 /* Steering Wheel with Authentic RANGE ROVER Emblem */
@@ -640,9 +641,32 @@ html, body {
 .eq-bars.playing span:nth-child(4) { animation: eq 0.48s ease-in-out infinite alternate 0.15s; }
 @keyframes eq { from { height: 4px; } to { height: 18px; } }
 
-.cam-view { position: relative; width: 100%; height: 100%; background: linear-gradient(180deg, #1b242e 0%, #2a313a 42%, #191d22 100%); border-radius: 4px; overflow: hidden; }
-.cam-view svg { width: 100%; height: 100%; }
-.cam-label { position: absolute; top: 2px; right: 6px; font-size: 8.5px; color: #ffb84d; font-weight: 700; }
+.cam-view { position: relative; width: 100%; height: 100%; background: #0e1318; border-radius: 4px; overflow: hidden; }
+#camera-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.cam-rec {
+  position: absolute;
+  top: 3px;
+  left: 6px;
+  font-size: 7.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #ff5b52;
+  background: rgba(8, 10, 14, 0.72);
+  padding: 1px 5px;
+  border-radius: 4px;
+  text-shadow: 0 0 6px rgba(255, 59, 48, 0.65);
+}
+.cam-label {
+  position: absolute;
+  top: 3px;
+  right: 6px;
+  font-size: 8px;
+  color: #ffcb6b;
+  font-weight: 700;
+  background: rgba(8, 10, 14, 0.72);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
 
 .offroad-pane { width: 100%; justify-content: space-around; text-align: center; }
 .offroad-stat { display: flex; flex-direction: column; align-items: center; }
@@ -712,6 +736,45 @@ html, body {
   box-shadow: 0 0 12px var(--red-glow), inset 0 0 8px rgba(255, 59, 48, 0.35);
   color: #ffd5d2;
 }
+.hw-btn.btn-engine.start-invite {
+  border-color: rgba(34, 211, 122, 0.85);
+  color: #d6ffe9;
+  animation: startInvite 2.2s ease-in-out infinite;
+}
+@keyframes startInvite {
+  0%, 100% { box-shadow: 0 0 6px rgba(34, 211, 122, 0.35), inset 0 0 6px rgba(34, 211, 122, 0.14); }
+  50% { box-shadow: 0 0 18px rgba(34, 211, 122, 0.82), inset 0 0 10px rgba(34, 211, 122, 0.28); }
+}
+.hw-btn.btn-engine.hint-flash {
+  animation: engineHintFlash 0.45s ease 2 !important;
+  border-color: #ffdd66 !important;
+  color: #fff8d6 !important;
+}
+@keyframes engineHintFlash {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 10px rgba(255, 204, 51, 0.55); }
+  50% { transform: scale(1.1); box-shadow: 0 0 24px rgba(255, 204, 51, 0.98); }
+}
+
+/* Subtle standby state when engine is OFF (controls remain tappable to show reminder) */
+.cockpit-unified.engine-off .gear-pill:not([data-gear="P"]),
+.cockpit-unified.engine-off .terrain-btn,
+.cockpit-unified.engine-off #btn-ac,
+.cockpit-unified.engine-off #btn-recirc,
+.cockpit-unified.engine-off #btn-fdefrost,
+.cockpit-unified.engine-off #btn-rdefrost,
+.cockpit-unified.engine-off #btn-auto,
+.cockpit-unified.engine-off #fan-minus,
+.cockpit-unified.engine-off #fan-plus,
+.cockpit-unified.engine-off #btn-audio-short,
+.cockpit-unified.engine-off .dial-step,
+.cockpit-unified.engine-off .signal-btn,
+.cockpit-unified.engine-off .stalk-btn,
+.cockpit-unified.engine-off #radio-play,
+.cockpit-unified.engine-off #radio-next {
+  opacity: 0.62;
+  filter: saturate(0.55);
+}
+
 .hw-btn.btn-hazard { color: #ff6961; font-size: 18px; }
 .hw-btn.btn-hazard.blinking { animation: hazardFlash 0.55s steps(1, end) infinite; }
 @keyframes hazardFlash {
@@ -861,52 +924,41 @@ html, body {
   color: #fff;
   box-shadow: 0 0 12px rgba(70, 200, 255, 0.45);
 }
-.gear-pills { display: flex; gap: 3px; }
+.gear-pills { display: flex; gap: 4px; }
 .gear-pill {
-  width: 28px;
-  height: 36px;
-  border-radius: 7px;
-  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  width: 36px;
+  height: 38px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(255, 255, 255, 0.24);
   background: #1d232b;
   color: #a9b6c6;
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 800;
   cursor: pointer;
   padding: 0;
+  transition: transform 0.08s, opacity 0.2s;
 }
+.gear-pill:active { transform: scale(0.93); }
 .gear-pill.active { background: rgba(255, 171, 46, 0.28); border-color: var(--amber); color: var(--amber); }
 
-.terrain-strip { display: flex; gap: 3px; align-items: center; flex: 1; min-width: 0; justify-content: flex-end; }
+.terrain-strip { display: flex; gap: 5px; align-items: center; flex: 1; min-width: 0; justify-content: flex-end; }
 .terrain-btn {
   flex: 1 1 0;
   min-width: 0;
-  border-radius: 7px;
-  border: 1.5px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
   background: #1c222a;
   color: #c2cedb;
-  font-size: 10px;
-  font-weight: 700;
-  min-height: 36px;
-  padding: 4px 4px;
+  font-size: 11.5px;
+  font-weight: 800;
+  min-height: 38px;
+  padding: 4px 6px;
   white-space: nowrap;
   cursor: pointer;
+  transition: transform 0.08s, opacity 0.2s;
 }
+.terrain-btn:active { transform: scale(0.94); }
 .terrain-btn.active { border-color: var(--evoque-green); background: rgba(34, 211, 122, 0.22); color: #b7ffda; }
-.seat-btn {
-  flex: 1 1 0;
-  min-width: 0;
-  border-radius: 7px;
-  border: 1.5px solid rgba(255, 255, 255, 0.2);
-  background: #181d24;
-  color: #c2cedb;
-  font-size: 9px;
-  font-weight: 700;
-  min-height: 36px;
-  padding: 4px 3px;
-  white-space: nowrap;
-  cursor: pointer;
-}
-.seat-btn.hot { border-color: #ff6961; color: #ffd2cf; }
 
 /* =========================================================
    PASSENGER ZONE (Right 26%): BIG Glovebox & Toys
@@ -1056,12 +1108,13 @@ html, body {
   .zone-passenger { flex: 0 0 25%; }
 
   .hud-brand { font-size: 8.5px; padding: 2px 8px; }
-  .driver-cluster { top: 4%; left: 13%; width: 72%; height: 29%; padding: 3px 6px; }
+  .driver-cluster { top: 4%; left: 7%; width: 86%; height: 31%; padding: 3px 8px; }
+  .gauge-slot { width: 39%; max-width: 60px; }
   .gauge { max-width: 54px; }
   .steering-wrap { width: 64%; bottom: -16%; left: 45%; }
-  .signal-pad { left: 2%; bottom: 18%; padding: 4px 3px; gap: 4px; }
-  .signal-pad .stalk-tag { font-size: 8px; }
-  .signal-btn { width: 34px; height: 32px; font-size: 13px; }
+  .signal-btn { bottom: -12px; width: 32px; height: 26px; font-size: 12px; border-radius: 8px; }
+  .signal-corner-l { left: -12px; }
+  .signal-corner-r { right: -12px; }
   .stalk-assembly { width: 76px; bottom: 10%; right: 2%; padding: 4px 3px 5px; gap: 3px; }
   .stalk-btn { min-height: 32px; font-size: 10.5px; }
   .stalk-lever-visual { height: 15px; }
@@ -1095,13 +1148,12 @@ html, body {
   .climate-act-btn { font-size: 9px; }
   .btn-auto { font-size: 10.5px; }
 
-  .lower-console { gap: 4px; padding: 3px 5px; min-height: 32px; }
+  .lower-console { gap: 5px; padding: 3px 5px; min-height: 32px; }
   .rotary-shifter { width: 30px; height: 30px; font-size: 11px; }
-  .gear-pill { width: 24px; height: 28px; font-size: 10px; }
-  .gear-pills { gap: 2.5px; }
-  .terrain-strip { gap: 2.5px; }
-  .terrain-btn { min-height: 28px; font-size: 8.5px; padding: 3px 5px; }
-  .seat-btn { min-height: 28px; font-size: 7.8px; padding: 3px 4px; }
+  .gear-pill { width: 28px; height: 28px; font-size: 11px; }
+  .gear-pills { gap: 3px; }
+  .terrain-strip { gap: 3px; }
+  .terrain-btn { min-height: 28px; font-size: 9.5px; padding: 3px 5px; }
 
   .gb-pill-hint { padding: 7px 11px; font-size: 10.5px; }
   .gb-item { width: 30px; height: 30px; font-size: 16px; border-radius: 8px; }
@@ -1110,7 +1162,6 @@ html, body {
 
 /* Narrow tablet/phone width safeguard (e.g., 844px wide) so right buttons never clip */
 @media (max-width: 900px) {
-  .terrain-btn { padding: 3px 4px; font-size: 8px; }
-  .seat-btn { padding: 3px 3px; font-size: 7.2px; }
-  .gear-pill { width: 22px; }
+  .terrain-btn { padding: 3px 4px; font-size: 9px; }
+  .gear-pill { width: 26px; }
 }
