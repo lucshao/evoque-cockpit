@@ -1460,7 +1460,7 @@
     const btnEngine = document.getElementById('btn-engine');
     btnEngine.classList.toggle('running', state.engineOn);
     btnEngine.classList.toggle('start-invite', !state.engineOn);
-    document.getElementById('engine-label').textContent = state.engineOn ? 'STOP' : 'START';
+    btnEngine.setAttribute('aria-label', state.engineOn ? 'ENGINE 運行中，點擊 STOP 熄火' : 'ENGINE 已熄火，點擊 START 發動');
     document.getElementById('rotary-shifter').classList.toggle('risen', state.engineOn);
     document.getElementById('rotary-shifter').textContent = state.gear;
 

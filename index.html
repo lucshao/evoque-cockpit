@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json?v=8" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=8" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png?v=8" />
-  <link rel="stylesheet" href="./styles.css?v=11" />
+  <link rel="stylesheet" href="./styles.css?v=12" />
 </head>
 <body>
   <!-- Portrait phone prompt -->
@@ -230,9 +230,12 @@
 
             <!-- Hardware Quick Buttons Strip -->
             <div class="button-strip">
-              <button class="hw-btn btn-engine" id="btn-engine" type="button">
-                <span>ENGINE</span>
-                <span id="engine-label">START</span>
+              <button class="hw-btn btn-engine" id="btn-engine" type="button" aria-label="START ENGINE STOP 引擎啟停鍵">
+                <span class="eng-cap">
+                  <span class="eng-word eng-start">START</span>
+                  <span class="eng-word eng-mid">ENGINE</span>
+                  <span class="eng-word eng-stop">STOP</span>
+                </span>
               </button>
               <button class="hw-btn btn-hazard" id="btn-hazard" type="button" aria-label="雙黃警示燈">⚠</button>
               <button class="hw-btn" id="btn-ac" type="button"><span class="led"></span><span>❄ A/C</span></button>
@@ -338,6 +341,6 @@
     </section>
   </main>
 
-  <script src="./app.js?v=10"></script>
+  <script src="./app.js?v=12"></script>
 </body>
 </html>

@@ -572,11 +572,11 @@ html, body {
   padding: 0 1%;
 }
 
-/* Shrunk ~2/3 InControl Display so physical buttons get generous room! */
+/* Taller InControl Display (same width, +height for clearer camera/map/home view) */
 .incontrol-screen {
   position: relative;
-  flex: 0 0 25%;
-  min-height: 54px;
+  flex: 0 0 36%;
+  min-height: 76px;
   border-radius: 8px;
   overflow: hidden;
   background: linear-gradient(180deg, #101925 0%, #090f17 100%);
@@ -726,24 +726,61 @@ html, body {
 .hw-btn.on-blue { border-color: rgba(70, 200, 255, 0.9); color: #ccf2ff; }
 .hw-btn.on-blue .led { background: var(--ice-blue); box-shadow: 0 0 7px var(--ice-blue); }
 .hw-btn.btn-engine {
-  background: radial-gradient(circle at 50% 45%, #37404c, #12151a);
-  border: 2px solid rgba(255, 255, 255, 0.48);
+  background: linear-gradient(145deg, #cfd6de 0%, #8f98a2 48%, #5e6670 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.72);
   border-radius: 999px;
-  font-size: 9px;
+  padding: 4px;
+  box-shadow: 0 3px 9px rgba(0, 0, 0, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.65);
 }
+.eng-cap {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: radial-gradient(circle at 50% 35%, #2b3036 0%, #171a1f 68%, #0e1014 100%);
+  border: 1.5px solid rgba(0, 0, 0, 0.85);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.7), inset 0 -1px 1px rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.02;
+  padding: 1px 2px;
+}
+.eng-word {
+  display: block;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #aeb6c0;
+  transition: color 0.2s, text-shadow 0.2s;
+  white-space: nowrap;
+}
+.eng-start, .eng-stop { font-size: 9.5px; }
+.eng-mid { font-size: 7px; letter-spacing: 0.09em; margin: 1px 0; color: #c4ccd5; }
+
 .hw-btn.btn-engine.running {
+  background: linear-gradient(145deg, #e0766f 0%, #a5342d 50%, #611d19 100%);
   border-color: var(--danger-red);
-  box-shadow: 0 0 12px var(--red-glow), inset 0 0 8px rgba(255, 59, 48, 0.35);
-  color: #ffd5d2;
+  box-shadow: 0 0 14px var(--red-glow), inset 0 1px 2px rgba(255, 190, 185, 0.45);
 }
+.hw-btn.btn-engine.running .eng-start { color: #7e8690; text-shadow: none; }
+.hw-btn.btn-engine.running .eng-mid { color: #e2e8ee; }
+.hw-btn.btn-engine.running .eng-stop {
+  color: #ffe3e0;
+  text-shadow: 0 0 8px rgba(255, 59, 48, 0.85);
+}
+
 .hw-btn.btn-engine.start-invite {
-  border-color: rgba(34, 211, 122, 0.85);
-  color: #d6ffe9;
+  border-color: rgba(34, 211, 122, 0.9);
   animation: startInvite 2.2s ease-in-out infinite;
 }
+.hw-btn.btn-engine.start-invite .eng-start {
+  color: #dcffec;
+  text-shadow: 0 0 7px rgba(34, 211, 122, 0.8);
+}
+.hw-btn.btn-engine.start-invite .eng-stop { color: #848d97; }
 @keyframes startInvite {
-  0%, 100% { box-shadow: 0 0 6px rgba(34, 211, 122, 0.35), inset 0 0 6px rgba(34, 211, 122, 0.14); }
-  50% { box-shadow: 0 0 18px rgba(34, 211, 122, 0.82), inset 0 0 10px rgba(34, 211, 122, 0.28); }
+  0%, 100% { box-shadow: 0 0 6px rgba(34, 211, 122, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.55); }
+  50% { box-shadow: 0 0 18px rgba(34, 211, 122, 0.88), inset 0 1px 2px rgba(200, 255, 225, 0.7); }
 }
 .hw-btn.btn-engine.hint-flash {
   animation: engineHintFlash 0.45s ease 2 !important;
@@ -784,7 +821,7 @@ html, body {
 
 /* BIG Climate Control Unit */
 .climate-unit {
-  flex: 1.5;
+  flex: 1.38;
   min-height: 0;
   display: grid;
   grid-template-columns: 0.92fr 2.16fr 0.92fr;
@@ -886,7 +923,7 @@ html, body {
 
 /* BIG Lower Console: Rotary Gear + Terrain + Seat Heaters */
 .lower-console {
-  flex: 1.05;
+  flex: 0.98;
   min-height: 40px;
   width: 100%;
   display: flex;
@@ -1123,15 +1160,18 @@ html, body {
   .rr-wordmark { font-size: 6px; }
 
   .console-inner { gap: 4px; padding: 0; }
-  .incontrol-screen { flex: 0 0 26%; min-height: 50px; }
+  .incontrol-screen { flex: 0 0 36%; min-height: 70px; }
   .home-tile .big { font-size: 11.5px; }
   .home-tile .sm { font-size: 7.5px; }
   .screen-tabs { height: 20px; }
   .screen-tab { font-size: 9px; }
 
-  .button-strip { gap: 3px; min-height: 28px; }
+  .button-strip { flex: 1.05; gap: 3px; min-height: 36px; }
   .hw-btn { font-size: 8.5px; border-radius: 6px; }
-  .hw-btn.btn-engine { font-size: 7.5px; }
+  .hw-btn.btn-engine { padding: 3px; }
+  .eng-cap { padding: 1px 2px; line-height: 1.0; }
+  .eng-start, .eng-stop { font-size: 7.5px; }
+  .eng-mid { font-size: 5.5px; margin: 0.5px 0; }
   .hw-btn.btn-hazard { font-size: 14px; }
 
   .climate-unit { gap: 4px; padding: 3px 5px; grid-template-columns: 0.86fr 2.28fr 0.86fr; }
