@@ -4,343 +4,377 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Range Rover Evoque 2017 紅色左駕駕艙模擬器</title>
-  <meta name="description" content="專為小朋友打造的 2017 紅色 Range Rover Evoque 左駕一體式互動駕艙模擬器 PWA：全景前擋噴水雨刷、Range Rover 銘牌方向盤喇叭、AUTO 23°C 2格風量與可開關手套箱。" />
-  <meta name="theme-color" content="#07090c" />
+  <meta name="description" content="以 2017 Range Rover Evoque Firenze Red 紅色左駕實拍儀表板為基礎打造的一體式互動駕艙模擬器 PWA：60fps 3D 海岸公路、真實旋轉方向盤與煞車油門踏板、雙區恆溫空調、全地形模式、氣氛燈條與可開關副駕手套箱。" />
+  <meta name="theme-color" content="#07080a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Evoque 駕艙" />
-  <link rel="manifest" href="./manifest.json?v=8" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=8" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png?v=8" />
-  <link rel="stylesheet" href="./styles.css?v=13" />
+  <link rel="manifest" href="./manifest.json?v=14" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=14" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png?v=14" />
+  <link rel="stylesheet" href="./styles.css?v=14" />
 </head>
 <body>
   <!-- Portrait phone prompt -->
   <div class="rotate-overlay" id="rotate-overlay">
     <div class="rotate-icon">📱</div>
-    <h2>請將 iPhone 橫放啟動駕艙</h2>
-    <p>橫放就能看到整台紅色 Range Rover Evoque 的完整前擋玻璃與中控台喔！</p>
+    <h2>請將手機橫放啟動駕艙</h2>
+    <p>橫放就能看到 2017 紅色 Range Rover Evoque 完整左駕實拍儀表板與互動控制喔！</p>
     <button class="rotate-dismiss" id="rotate-dismiss" type="button">先以目前方向預覽</button>
   </div>
 
   <main class="app-shell">
-    <!-- Floating top HUD bar -->
+    <!-- Minimal top brand pill -->
     <header class="hud-bar">
       <div class="hud-brand">
         <span class="dot" id="hud-engine-dot"></span>
-        <span>EVOQUE 2017 · RED</span>
+        <span>EVOQUE 2017 · FIRENZE RED</span>
       </div>
     </header>
+
     <div class="hud-toast" id="hud-toast" role="status" aria-live="polite"></div>
     <audio id="sfx-player" playsinline webkit-playsinline preload="auto" style="display:none"></audio>
 
     <!-- =====================================================
-         SINGLE UNIFIED FULL-WIDTH COCKPIT (一整塊連續畫面)
-         Top: Full-width panoramic Firenze Red Evoque windshield
-         Bottom: Seamless continuous LHD dashboard
+         PHOTOREALISTIC 2017 RANGE ROVER EVOQUE LHD COCKPIT (v14)
+         Locked 1344 : 682 OEM Photo Stage (aligned with MINI v13 principles)
+         - Real 60fps 3D Coastal Highway + Transparent Firenze Red Hood Overlay
+         - Real Rotating 3-Spoke RANGE ROVER Steering Wheel + Spoke Turn Buttons
+         - Interactive Brake & Gas Pedals strictly below steering wheel rim
+         - Ambient Fiber-Optic LED Strips + Auto-Rainbow Mood Light
+         - Retains ALL Evoque-specific features (Dual-zone A/C, Defrost, Recirc,
+           Terrain Response, Rotary Shifter, Glovebox + 5 Toys)
          ===================================================== -->
-    <section class="cockpit-unified" aria-label="Range Rover Evoque 一體式駕艙模擬器">
+    <section class="cockpit-unified mood-amber engine-off" id="cockpit-root" aria-label="2017 紅色 Range Rover Evoque 左駕實拍駕艙模擬器">
+      <div class="cockpit-stage" id="cockpit-stage">
 
-      <!-- TOP: Full-width Panoramic Red-Hood Windshield -->
-      <div class="windshield-zone" id="windshield-zone">
-        <img class="windshield-img" id="windshield-img" src="./assets/windshield.jpg" alt="紅色 Range Rover Evoque 前擋風玻璃視野與公路" />
-        <canvas id="road-canvas"></canvas>
-        <div class="terrain-tint" id="terrain-tint"></div>
-        <div class="sunglasses-tint" id="sunglasses-tint"></div>
-        <div class="flashlight-beam" id="flashlight-beam"></div>
-        <div class="ac-breeze-bar" id="ac-breeze-bar"></div>
-        <div class="pillar-left"></div>
-        <div class="pillar-right"></div>
-        <div class="windshield-mirror">EVOQUE</div>
-        <canvas id="windshield-canvas"></canvas>
-      </div>
+        <!-- LAYER 1: Live 60FPS 3D Coastal Highway Canvas + Real Transparent Firenze Red Hood Overlay -->
+        <div class="windshield-zone" id="windshield-zone">
+          <canvas id="road-canvas"></canvas>
+          <img class="windshield-img" id="windshield-img" src="./assets/hood_overlay.png" alt="2017 Range Rover Evoque 紅色引擎蓋與雨刷" draggable="false" />
+          <div class="terrain-tint" id="terrain-tint"></div>
+          <div class="sunglasses-tint" id="sunglasses-tint"></div>
+          <div class="flashlight-beam" id="flashlight-beam"></div>
+          <div class="ac-breeze-bar" id="ac-breeze-bar"></div>
+          <canvas id="windshield-canvas"></canvas>
+        </div>
 
-      <!-- Thin continuous cowl seam -->
-      <div class="dash-cowl"></div>
+        <!-- LAYER 2: Real 2017 Range Rover Evoque LHD Dashboard Photo (Wheel-Free Backdrop) -->
+        <img class="dashboard-photo" src="./assets/dashboard_evoque_nowheel.png" alt="2017 Range Rover Evoque 左駕實拍儀表板" draggable="false" />
 
-      <!-- BOTTOM: Continuous Seamless Dashboard Deck -->
-      <div class="dashboard-deck">
+        <!-- LAYER 2.5: Fiber-Optic Ambient Mood LED Light Strips (NO top windshield bar!) -->
+        <svg class="ambient-led-svg" viewBox="0 0 1344 682" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <filter id="ledHalo" x="-15%" y="-15%" width="130%" height="130%">
+              <feGaussianBlur stdDeviation="5.5" result="blur" />
+            </filter>
+            <filter id="ledCoreGlow" x="-10%" y="-10%" width="120%" height="120%">
+              <feGaussianBlur stdDeviation="1.6" result="b" />
+              <feMerge>
+                <feMergeNode in="b" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+            <!-- Keep steering column dual gauges clear of the cowl LED wash -->
+            <mask id="evoqueCowlMask">
+              <rect width="1344" height="682" fill="white" />
+              <rect x="260" y="218" width="248" height="106" rx="34" fill="black" />
+            </mask>
+            <g id="ambient-strip-paths">
+              <!-- 1. Windshield Left A-Pillar + Lower Cowl + Right A-Pillar ONLY (no top bar!) -->
+              <path mask="url(#evoqueCowlMask)" d="M 88 2 L 154 114 Q 186 178 214 203 Q 238 216 286 208 Q 480 198 672 197 Q 860 198 1066 212 Q 1114 214 1138 196 Q 1164 166 1192 112 L 1256 2" />
+              <!-- 2. Passenger Brushed-Aluminum Horizontal Trim Strip -->
+              <path d="M 792 272 L 1094 272 Q 1128 272 1152 280" />
+              <path d="M 792 313 L 1094 313 Q 1128 313 1156 320" />
+              <!-- 3. Driver Lower Dash Contour (left of steering wheel) -->
+              <path d="M 136 318 Q 188 316 248 318" />
+              <!-- 4. Left & Right Door Ambient Accent Curves -->
+              <path d="M 28 396 Q 112 426 116 510 Q 112 580 74 670" />
+              <path d="M 1316 396 Q 1232 426 1228 510 Q 1232 580 1270 670" />
+            </g>
+          </defs>
+          <use href="#ambient-strip-paths" class="led-halo" filter="url(#ledHalo)" />
+          <use href="#ambient-strip-paths" class="led-core" filter="url(#ledCoreGlow)" />
+          <use href="#ambient-strip-paths" class="led-filament" />
+        </svg>
 
-        <!-- DRIVER ZONE (Left 30%) -->
-        <div class="dash-zone zone-driver" id="panel-left">
-          <img class="zone-bg" src="./assets/left_driver.jpg" alt="駕駛座左駕儀表板" />
+        <!-- Subtle Ambient Mood Glow across Cabin -->
+        <div class="mood-ambient-glow" aria-hidden="true"></div>
 
-          <!-- Dual instrument cluster with enlarged turn signal switches cleanly below left/right gauges -->
-          <div class="driver-cluster" aria-label="儀表板">
-            <div class="gauge-slot">
-              <div class="gauge">
-                <div class="gauge-needle" id="needle-rpm"></div>
-                <div class="gauge-hub"></div>
-                <span class="gauge-label">RPM</span>
-              </div>
+        <!-- =================================================
+             LAYER 3: INTERACTIVE CONTROLS PIXEL-LOCKED TO PHOTO
+             ================================================= -->
+
+        <!-- A. Dual Circular Instrument Cluster Live Overlays (Left KM/H + Right RPM + Center LCD) -->
+        <div class="cluster-overlay" aria-label="雙圓儀表板動態顯示">
+          <div class="dial-overlay dial-spd">
+            <div class="dial-needle" id="needle-spd"></div>
+            <div class="dial-hub"></div>
+          </div>
+          <div class="cluster-center-lcd">
+            <div class="cl-blinkers">
+              <span class="blinker" id="blink-l">◀</span>
+              <span class="blinker" id="blink-r">▶</span>
             </div>
-            <div class="cluster-mid">
-              <div class="blinkers">
-                <span class="blinker" id="blink-l">◀</span>
-                <span class="blinker" id="blink-r">▶</span>
-              </div>
-              <div class="cluster-gear" id="cluster-gear">P</div>
-              <div class="cluster-sub" id="cluster-sub">EVOQUE</div>
+            <div class="cl-speed" id="cluster-speed-lcd">0 <small>km/h</small></div>
+            <div class="cl-bot">
+              <span class="cl-gear" id="cluster-gear">P</span>
+              <span class="cl-sub" id="cluster-sub">EVOQUE</span>
             </div>
-            <div class="gauge-slot">
-              <div class="gauge">
-                <div class="gauge-needle" id="needle-spd"></div>
-                <div class="gauge-hub"></div>
-                <span class="gauge-label">KM/H</span>
-              </div>
-            </div>
-            <button class="signal-btn signal-corner-l" id="sig-l" type="button" aria-label="左轉方向燈" title="左轉燈">◀</button>
-            <button class="signal-btn signal-corner-r" id="sig-r" type="button" aria-label="右轉方向燈" title="右轉燈">▶</button>
+          </div>
+          <div class="dial-overlay dial-rpm">
+            <div class="dial-needle" id="needle-rpm"></div>
+            <div class="dial-hub"></div>
+          </div>
+        </div>
+
+        <!-- B. Real Rotating 3-Spoke Range Rover Evoque Steering Wheel
+             - Drag rim smoothly to actually turn the wheel!
+             - Tap center RANGE ROVER emblem for dual-tone SUV horn
+             - Left (◀) & Right (▶) turn signal buttons mounted cleanly on rotating spokes -->
+        <div class="wheel-interactive-zone" id="steering-wheel" aria-label="Range Rover Evoque 真實旋轉方向盤（拖曳方向盤轉向，點中央 RANGE ROVER 銘牌按喇叭）">
+          <div class="wheel-rotor" id="steering-wheel-rotor">
+            <img class="wheel-photo" src="./assets/steering_wheel.png" alt="2017 Range Rover Evoque 真皮方向盤" draggable="false" />
+            <button class="wheel-horn-hotspot" id="horn-btn" type="button" aria-label="RANGE ROVER 喇叭銘牌" title="點中央 RANGE ROVER 銘牌按喇叭"></button>
+            <button class="wheel-turn-btn turn-l" id="sig-l" type="button" aria-label="左轉方向燈" title="左轉燈">◀</button>
+            <button class="wheel-turn-btn turn-r" id="sig-r" type="button" aria-label="右轉方向燈" title="右轉燈">▶</button>
+          </div>
+        </div>
+
+        <!-- B2. Interactive Footwell Pedals (Brake & Gas strictly BELOW steering wheel rim!) -->
+        <button class="foot-pedal pedal-brake" id="pedal-brake" type="button" aria-label="煞車踏板（按住減速並煞停）" title="按煞車減速停車">
+          <span class="pedal-ribs" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="pedal-label">煞車</span>
+        </button>
+        <button class="foot-pedal pedal-gas" id="pedal-gas" type="button" aria-label="油門踏板（按住加速行駛）" title="按油門加速">
+          <span class="pedal-ribs" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="pedal-label">油門</span>
+        </button>
+
+        <!-- C. Authentic 3-Line START / ENGINE / STOP Button at Real Evoque Spot -->
+        <button class="hw-btn btn-engine start-spot" id="btn-engine" type="button" aria-label="START ENGINE STOP 引擎啟停鍵">
+          <span class="eng-cap">
+            <span class="eng-word eng-start">START</span>
+            <span class="eng-word eng-mid">ENGINE</span>
+            <span class="eng-word eng-stop">STOP</span>
+          </span>
+        </button>
+
+        <!-- D. Wiper & Washer Stalk Control (Left side of wheel, completely clear!) -->
+        <div class="stalk-assembly" id="stalk-assembly" aria-label="噴水與雨刷控制：往上噴水，往下雨刷">
+          <button class="stalk-btn up" id="stalk-up" type="button">▲ 噴水</button>
+          <div class="stalk-lever-visual">
+            <div class="stalk-arm" id="stalk-arm"></div>
+          </div>
+          <button class="stalk-btn down" id="stalk-down" type="button">▼ 雨刷</button>
+          <div class="stalk-status" id="stalk-status">雨刷: 關</div>
+        </div>
+
+        <!-- E0. Red Triangular Hazard Warning Button Centered Above InControl Screen -->
+        <button class="btn-hazard hazard-top-spot" id="btn-hazard" type="button" aria-label="雙黃警示燈" title="雙黃警示燈">
+          <svg class="hazard-tri-svg" viewBox="0 0 36 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <polygon points="18,3 33,29 3,29" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round" />
+            <polygon points="18,10.5 26.2,24.8 9.8,24.8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" />
+          </svg>
+        </button>
+
+        <!-- E. Wide 8-Inch InControl Touch Pro Screen Pixel-Locked to OEM Bezel -->
+        <div class="evoque-screen" id="evoque-screen" aria-label="InControl Touch Pro 中央螢幕">
+          <div class="screen-top-strip">
+            <span class="scr-clock" id="home-clock">12:00</span>
+            <span class="scr-badge" id="scr-terrain-badge">一般道路</span>
+            <span class="scr-speed" id="speedo-pointer-badge">0 km/h</span>
           </div>
 
-          <!-- Interactive Steering Wheel with authentic RANGE ROVER emblem -->
-          <div class="steering-wrap">
-            <div class="steering-wheel" id="steering-wheel" aria-label="方向盤（可左右拖曳轉向，點中央 Range Rover 銘牌按喇叭）">
-              <svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <linearGradient id="rimGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#3c434d" />
-                    <stop offset="50%" stop-color="#191d23" />
-                    <stop offset="100%" stop-color="#0b0d10" />
-                  </linearGradient>
-                  <linearGradient id="spokeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stop-color="#d7dde5" />
-                    <stop offset="50%" stop-color="#8b949f" />
-                    <stop offset="100%" stop-color="#555d67" />
-                  </linearGradient>
-                </defs>
-                <circle cx="110" cy="110" r="88" fill="none" stroke="url(#rimGrad)" stroke-width="22" />
-                <circle cx="110" cy="110" r="99" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.5" />
-                <!-- Top marker matching red exterior -->
-                <rect x="106" y="13" width="8" height="14" rx="2" fill="#c72c32" opacity="0.92" />
-                <!-- Satin silver Evoque spokes -->
-                <path d="M 32 104 L 84 98 L 84 126 L 32 118 Z" fill="url(#spokeGrad)" />
-                <path d="M 188 104 L 136 98 L 136 126 L 188 118 Z" fill="url(#spokeGrad)" />
-                <path d="M 94 134 L 126 134 L 120 192 L 100 192 Z" fill="url(#spokeGrad)" />
-                <rect x="48" y="102" width="22" height="16" rx="4" fill="#181c22" stroke="rgba(255,255,255,0.22)" />
-                <rect x="150" y="102" width="22" height="16" rx="4" fill="#181c22" stroke="rgba(255,255,255,0.22)" />
-                <!-- Airbag boss -->
-                <ellipse cx="110" cy="110" rx="42" ry="33" fill="#191e24" stroke="rgba(218,226,236,0.42)" stroke-width="2" />
-                <ellipse cx="110" cy="110" rx="38" ry="29" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
+          <div class="screen-content">
+            <!-- Home Pane -->
+            <div class="screen-pane active" id="pane-home">
+              <div class="home-grid">
+                <div class="home-tile">
+                  <span class="big" id="home-engine">未點火</span>
+                  <span class="sm">引擎狀態</span>
+                </div>
+                <div class="home-tile">
+                  <span class="big" id="home-ac">已關閉</span>
+                  <span class="sm">雙區空調</span>
+                </div>
+                <div class="home-tile">
+                  <span class="big" id="home-gear">P 檔</span>
+                  <span class="sm">戶外 26°C</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Navigation Map Pane -->
+            <div class="screen-pane" id="pane-nav">
+              <div class="nav-map">
+                <svg viewBox="0 0 300 100" preserveAspectRatio="xMidYMid slice">
+                  <rect width="300" height="100" fill="#0d212b" />
+                  <path d="M 0 22 Q 80 12 160 40 T 300 28 L 300 100 L 0 100 Z" fill="#13384a" />
+                  <path d="M 22 98 C 80 72, 120 70, 150 56 S 220 26, 286 12" fill="none" stroke="#1e2d3b" stroke-width="14" stroke-linecap="round" />
+                  <path d="M 22 98 C 80 72, 120 70, 150 56 S 220 26, 286 12" fill="none" stroke="#46c8ff" stroke-width="4" stroke-dasharray="8 5" stroke-linecap="round" />
+                  <g id="nav-arrow" transform="translate(150, 56)">
+                    <polygon points="0,-10 7,8 0,4 -7,8" fill="#ffab2e" stroke="#fff" stroke-width="1.2" />
+                  </g>
+                </svg>
+                <span class="nav-badge">海岸公路 · 前方直行</span>
+              </div>
+            </div>
+
+            <!-- Radio / Audio Pane -->
+            <div class="screen-pane radio-pane" id="pane-radio">
+              <div class="radio-info">
+                <span class="radio-station" id="radio-station">陽光海岸公路</span>
+                <span class="radio-sub" id="radio-sub">FM 98.7 · 兜風輕音樂</span>
+              </div>
+              <div class="eq-bars" id="eq-bars">
+                <span></span><span></span><span></span><span></span>
+              </div>
+              <div class="radio-btns">
+                <button class="mini-ctrl" id="radio-play" type="button" aria-label="播放或暫停音樂">▶</button>
+                <button class="mini-ctrl" id="radio-next" type="button" aria-label="下一首">⏭</button>
+              </div>
+            </div>
+
+            <!-- Rear Camera Pane -->
+            <div class="screen-pane" id="pane-camera">
+              <div class="cam-view">
+                <canvas id="camera-canvas"></canvas>
+                <span class="cam-rec">● CAM</span>
+                <span class="cam-label" id="cam-label">倒車顯影</span>
+              </div>
+            </div>
+
+            <!-- 4×4 Terrain & Status Pane -->
+            <div class="screen-pane offroad-pane" id="pane-offroad">
+              <div class="offroad-stat">
+                <span class="val" id="offroad-mode">一般道路</span>
+                <span class="lbl">地形模式</span>
+              </div>
+              <div class="offroad-stat">
+                <span class="val" id="offroad-tilt">0°</span>
+                <span class="lbl">車身傾角</span>
+              </div>
+              <div class="offroad-stat">
+                <span class="val" id="offroad-angle">0°</span>
+                <span class="lbl">前輪轉角</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="screen-tabs" role="tablist">
+            <button class="screen-tab active" data-tab="home" type="button">首頁</button>
+            <button class="screen-tab" data-tab="nav" type="button">地圖</button>
+            <button class="screen-tab" data-tab="radio" type="button">音樂</button>
+            <button class="screen-tab" data-tab="camera" type="button">倒車</button>
+            <button class="screen-tab" data-tab="offroad" type="button">4×4</button>
+          </div>
+        </div>
+
+        <!-- F. Center Waterfall Control Stack (Retaining 100% of Evoque's Unique Controls!) -->
+        <div class="center-lower-stack" id="center-lower-stack" aria-label="Evoque 中控空調、全地形與排檔控制區">
+          <!-- Row 1: Dual-Zone Temperature + AUTO -->
+          <div class="cs-row cs-row-temp">
+            <div class="zone-temp-grp">
+              <button class="dial-step" id="temp-l-minus" type="button" aria-label="駕駛座降溫">−</button>
+              <span class="lcd-temp off" id="lcd-temp-l">--°</span>
+              <button class="dial-step" id="temp-l-plus" type="button" aria-label="駕駛座升溫">+</button>
+            </div>
+            <button class="btn-auto" id="btn-auto" type="button">AUTO</button>
+            <div class="zone-temp-grp">
+              <button class="dial-step" id="temp-r-minus" type="button" aria-label="副駕降溫">−</button>
+              <span class="lcd-temp off" id="lcd-temp-r">--°</span>
+              <button class="dial-step" id="temp-r-plus" type="button" aria-label="副駕升溫">+</button>
+            </div>
+          </div>
+
+          <!-- Row 2: 7-Bar Fan Speed + A/C + Recirc -->
+          <div class="cs-row cs-row-fan">
+            <div class="fan-group">
+              <button class="wing-btn" id="fan-minus" type="button" aria-label="減少風量">−</button>
+              <div class="fan-bars" id="fan-bars" aria-label="風量格數">
+                <span class="fan-bar"></span>
+                <span class="fan-bar"></span>
+                <span class="fan-bar"></span>
+                <span class="fan-bar"></span>
+                <span class="fan-bar"></span>
+                <span class="fan-bar"></span>
+                <span class="fan-bar"></span>
+              </div>
+              <button class="wing-btn" id="fan-plus" type="button" aria-label="增加風量">+</button>
+            </div>
+            <button class="hw-btn cs-pill" id="btn-ac" type="button"><span class="led"></span><span>A/C</span></button>
+            <button class="hw-btn cs-pill" id="btn-recirc" type="button"><span class="led"></span><span>循環</span></button>
+          </div>
+
+          <!-- Row 3: Front Defrost + Rear Defrost + Rain + Audio + Mood Light -->
+          <div class="cs-row cs-row-util">
+            <button class="hw-btn cs-pill" id="btn-fdefrost" type="button"><span class="led"></span><span>前除霧</span></button>
+            <button class="hw-btn cs-pill" id="btn-rdefrost" type="button"><span class="led"></span><span>後除霧</span></button>
+            <button class="hw-btn cs-pill" id="btn-rain" type="button" aria-label="下雨" title="下雨">
+              <span class="led"></span>
+              <svg class="util-rain-svg" viewBox="0 0 24 22" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M6.5 13h11a3.5 3.5 0 0 0 .4-6.98A4.8 4.8 0 0 0 8.5 5.2 3.8 3.8 0 0 0 6.5 13Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" />
+                <line x1="8.5" y1="15.8" x2="7.2" y2="19.5" stroke="#7dd3fc" stroke-width="1.9" stroke-linecap="round" />
+                <line x1="12.5" y1="15.8" x2="11.2" y2="19.5" stroke="#7dd3fc" stroke-width="1.9" stroke-linecap="round" />
+                <line x1="16.5" y1="15.8" x2="15.2" y2="19.5" stroke="#7dd3fc" stroke-width="1.9" stroke-linecap="round" />
               </svg>
-              <button class="horn-hotspot" id="horn-btn" type="button" aria-label="RANGE ROVER 喇叭銘牌" title="點我按喇叭">
-                <span class="rr-wordmark">RANGE</span>
-                <span class="rr-oval-bar"></span>
-                <span class="rr-wordmark">ROVER</span>
-              </button>
-            </div>
+            </button>
+            <button class="hw-btn cs-pill" id="btn-audio-short" type="button"><span>🎵</span></button>
+            <button class="hw-btn cs-pill mood-pill active" id="btn-mood" type="button" title="短按切換8種氣氛燈色，長按啟動多彩自動變換"><span>💡</span></button>
           </div>
 
-          <!-- Wiper / Washer Stalk (往上撥噴水 / 往下撥雨刷) -->
-          <div class="stalk-assembly" id="stalk-assembly" aria-label="方向盤下方撥桿：往上噴水，往下雨刷">
-            <button class="stalk-btn up" id="stalk-up" type="button">▲ 噴水</button>
-            <div class="stalk-lever-visual">
-              <div class="stalk-arm" id="stalk-arm"></div>
-            </div>
-            <button class="stalk-btn down" id="stalk-down" type="button">▼ 雨刷</button>
-            <div class="stalk-status" id="stalk-status">雨刷: 關</div>
+          <!-- Row 4: Terrain Response (Evoque signature!) -->
+          <div class="cs-row cs-row-terrain" aria-label="Terrain Response 全地形模式">
+            <button class="terrain-btn active" data-terrain="normal" type="button">一般</button>
+            <button class="terrain-btn" data-terrain="grass" type="button">雪地</button>
+            <button class="terrain-btn" data-terrain="mud" type="button">泥地</button>
+            <button class="terrain-btn" data-terrain="sand" type="button">沙地</button>
           </div>
-        </div>
 
-        <!-- CENTER CONSOLE ZONE (Center 40%) -->
-        <div class="dash-zone zone-center" id="panel-center">
-          <div class="console-inner">
-
-            <!-- InControl Touch Pro Screen -->
-            <div class="incontrol-screen">
-              <div class="screen-content">
-                <div class="screen-pane active" id="pane-home">
-                  <div class="home-grid">
-                    <div class="home-tile">
-                      <span class="big" id="home-clock">12:00</span>
-                      <span class="sm" id="home-engine">待機中</span>
-                    </div>
-                    <div class="home-tile">
-                      <span class="big" id="home-ac">已關閉</span>
-                      <span class="sm">空調狀態</span>
-                    </div>
-                    <div class="home-tile">
-                      <span class="big" id="home-gear">P 檔</span>
-                      <span class="sm">戶外 26°C</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="screen-pane" id="pane-nav">
-                  <div class="nav-map">
-                    <svg viewBox="0 0 300 100" preserveAspectRatio="xMidYMid slice">
-                      <rect width="300" height="100" fill="#0d232f" />
-                      <path d="M 0 22 Q 80 12 160 40 T 300 28 L 300 100 L 0 100 Z" fill="#13384a" />
-                      <path d="M 22 98 C 80 72, 120 70, 150 56 S 220 26, 286 12" fill="none" stroke="#1e2d3b" stroke-width="14" stroke-linecap="round" />
-                      <path d="M 22 98 C 80 72, 120 70, 150 56 S 220 26, 286 12" fill="none" stroke="#46c8ff" stroke-width="4" stroke-dasharray="8 5" stroke-linecap="round" />
-                      <g id="nav-arrow" transform="translate(150, 56)">
-                        <polygon points="0,-10 7,8 0,4 -7,8" fill="#ffab2e" stroke="#fff" stroke-width="1.2" />
-                      </g>
-                    </svg>
-                    <span class="nav-badge">海岸公路 · 前方直行</span>
-                  </div>
-                </div>
-
-                <div class="screen-pane radio-pane" id="pane-radio">
-                  <div class="radio-info">
-                    <span class="radio-station" id="radio-station">陽光海岸公路</span>
-                    <span class="radio-sub" id="radio-sub">FM 98.7 · 兜風輕音樂</span>
-                  </div>
-                  <div class="eq-bars" id="eq-bars">
-                    <span></span><span></span><span></span><span></span>
-                  </div>
-                  <div class="radio-btns">
-                    <button class="mini-ctrl" id="radio-play" type="button">▶</button>
-                    <button class="mini-ctrl" id="radio-next" type="button">⏭</button>
-                  </div>
-                </div>
-
-                <div class="screen-pane" id="pane-camera">
-                  <div class="cam-view">
-                    <canvas id="camera-canvas"></canvas>
-                    <span class="cam-rec">● CAM</span>
-                    <span class="cam-label" id="cam-label">倒車顯影 · 請注意後方</span>
-                  </div>
-                </div>
-
-                <div class="screen-pane offroad-pane" id="pane-offroad">
-                  <div class="offroad-stat">
-                    <span class="val" id="offroad-mode">一般道路</span>
-                    <span class="lbl">地形模式</span>
-                  </div>
-                  <div class="offroad-stat">
-                    <span class="val" id="offroad-tilt">0°</span>
-                    <span class="lbl">車身傾角</span>
-                  </div>
-                  <div class="offroad-stat">
-                    <span class="val" id="offroad-angle">0°</span>
-                    <span class="lbl">前輪轉角</span>
-                  </div>
-                </div>
-              </div>
-
-              <div class="screen-tabs" role="tablist">
-                <button class="screen-tab active" data-tab="home" type="button">首頁</button>
-                <button class="screen-tab" data-tab="nav" type="button">地圖</button>
-                <button class="screen-tab" data-tab="radio" type="button">音樂</button>
-                <button class="screen-tab" data-tab="camera" type="button">倒車</button>
-                <button class="screen-tab" data-tab="offroad" type="button">4×4</button>
-              </div>
+          <!-- Row 5: Rotary Gear Shifter Indicator + P / R / N / D Pills -->
+          <div class="cs-row cs-row-gear" aria-label="升降圓盤排檔切換">
+            <div class="rotary-shifter" id="rotary-shifter" title="Evoque 升降排檔旋鈕">P</div>
+            <div class="gear-pills">
+              <button class="gear-pill active" data-gear="P" type="button">P</button>
+              <button class="gear-pill" data-gear="R" type="button">R</button>
+              <button class="gear-pill" data-gear="N" type="button">N</button>
+              <button class="gear-pill" data-gear="D" type="button">D</button>
             </div>
-
-            <!-- Hardware Quick Buttons Strip -->
-            <div class="button-strip">
-              <button class="hw-btn btn-engine" id="btn-engine" type="button" aria-label="START ENGINE STOP 引擎啟停鍵">
-                <span class="eng-cap">
-                  <span class="eng-word eng-start">START</span>
-                  <span class="eng-word eng-mid">ENGINE</span>
-                  <span class="eng-word eng-stop">STOP</span>
-                </span>
-              </button>
-              <button class="hw-btn btn-hazard" id="btn-hazard" type="button" aria-label="雙黃警示燈">⚠</button>
-              <button class="hw-btn" id="btn-ac" type="button"><span class="led"></span><span>❄ A/C</span></button>
-              <button class="hw-btn" id="btn-recirc" type="button"><span class="led"></span><span>循環</span></button>
-              <button class="hw-btn" id="btn-fdefrost" type="button"><span class="led"></span><span>前除霧</span></button>
-              <button class="hw-btn" id="btn-rdefrost" type="button"><span class="led"></span><span>後除霧</span></button>
-              <button class="hw-btn" id="btn-rain" type="button"><span class="led"></span><span>🌧 下雨</span></button>
-            </div>
-
-            <!-- 2017 Evoque Climate Control Unit (AUTO -> 23°C, 2格) -->
-            <div class="climate-unit" aria-label="空調控制面板">
-              <div class="temp-dial-box">
-                <div class="temp-dial">
-                  <button class="dial-step" id="temp-l-minus" type="button" aria-label="駕駛座降低溫度">−</button>
-                  <button class="dial-step" id="temp-l-plus" type="button" aria-label="駕駛座升高溫度">+</button>
-                </div>
-                <span class="dial-readout">左 <span id="dial-val-l">23°</span></span>
-              </div>
-
-              <div class="climate-center">
-                <div class="climate-lcd">
-                  <span class="lcd-temp off" id="lcd-temp-l">--°</span>
-                  <div class="lcd-mid">
-                    <span class="lcd-badge" id="lcd-auto">AUTO</span>
-                    <div class="fan-bars" id="fan-bars" aria-label="風量格數">
-                      <span class="fan-bar"></span>
-                      <span class="fan-bar"></span>
-                      <span class="fan-bar"></span>
-                      <span class="fan-bar"></span>
-                      <span class="fan-bar"></span>
-                      <span class="fan-bar"></span>
-                      <span class="fan-bar"></span>
-                    </div>
-                    <span class="lcd-badge" id="lcd-ac">A/C</span>
-                  </div>
-                  <span class="lcd-temp off" id="lcd-temp-r">--°</span>
-                </div>
-
-                <div class="climate-btns">
-                  <button class="hw-btn climate-act-btn" id="fan-minus" type="button">風量 −</button>
-                  <button class="btn-auto" id="btn-auto" type="button">AUTO</button>
-                  <button class="hw-btn climate-act-btn" id="fan-plus" type="button">風量 +</button>
-                  <button class="hw-btn climate-act-btn" id="btn-audio-short" type="button">🎵 音響</button>
-                </div>
-              </div>
-
-              <div class="temp-dial-box">
-                <div class="temp-dial">
-                  <button class="dial-step" id="temp-r-minus" type="button" aria-label="副駕降低溫度">−</button>
-                  <button class="dial-step" id="temp-r-plus" type="button" aria-label="副駕升高溫度">+</button>
-                </div>
-                <span class="dial-readout">右 <span id="dial-val-r">23°</span></span>
-              </div>
-            </div>
-
-            <!-- Lower Console: Rotary Gear Selector + Terrain Response -->
-            <div class="lower-console">
-              <div class="gear-cluster">
-                <div class="rotary-shifter" id="rotary-shifter" title="Evoque 升降排檔旋鈕">P</div>
-                <div class="gear-pills">
-                  <button class="gear-pill active" data-gear="P" type="button">P</button>
-                  <button class="gear-pill" data-gear="R" type="button">R</button>
-                  <button class="gear-pill" data-gear="N" type="button">N</button>
-                  <button class="gear-pill" data-gear="D" type="button">D</button>
-                </div>
-              </div>
-
-              <div class="terrain-strip">
-                <button class="terrain-btn active" data-terrain="normal" type="button">一般</button>
-                <button class="terrain-btn" data-terrain="grass" type="button">雪地</button>
-                <button class="terrain-btn" data-terrain="mud" type="button">泥地</button>
-                <button class="terrain-btn" data-terrain="sand" type="button">沙地</button>
-              </div>
-            </div>
-
           </div>
         </div>
 
-        <!-- PASSENGER ZONE (Right 30%) -->
-        <div class="dash-zone zone-passenger" id="panel-right">
-          <img class="glovebox-img closed-img" src="./assets/right_closed.jpg" alt="副駕駛座手套箱（關閉）" />
-          <img class="glovebox-img open-img" src="./assets/right_open.jpg" alt="副駕駛座手套箱（開啟）" />
+        <!-- G. Passenger Zone: AC Vent Tag + Openable OEM-Contour Glovebox & 5 Toys -->
+        <div class="passenger-vent-tag" id="passenger-vent-tag">❄ 23°C · 2格</div>
 
-          <div class="passenger-vent-tag" id="passenger-vent-tag">❄ 23°C · 2格</div>
-
+        <div class="lower-glovebox" id="panel-right" aria-label="副駕駛座手套箱">
           <button class="glovebox-toggle-closed" id="glovebox-open-btn" type="button" aria-label="打開手套箱">
             <span class="gb-pill-hint">把手 · 點開手套箱</span>
           </button>
 
-          <div class="glovebox-items" aria-label="手套箱裡的小物品">
-            <button class="gb-item" id="gb-sun" type="button" title="太陽眼鏡">🕶️</button>
-            <button class="gb-item" id="gb-flash" type="button" title="手電筒">🔦</button>
-            <button class="gb-item" id="gb-bear" type="button" title="小熊玩偶">🧸</button>
-            <button class="gb-item" id="gb-tissue" type="button" title="面紙盒">🧻</button>
-            <button class="gb-item" id="gb-map" type="button" title="探險地圖">🗺️</button>
+          <div class="glovebox-open-panel">
+            <div class="glovebox-led"></div>
+            <div class="glovebox-items" aria-label="手套箱裡的小物品">
+              <button class="gb-item" id="gb-sun" type="button" title="太陽眼鏡">🕶️</button>
+              <button class="gb-item" id="gb-flash" type="button" title="手電筒">🔦</button>
+              <button class="gb-item" id="gb-bear" type="button" title="小熊玩偶">🧸</button>
+              <button class="gb-item" id="gb-tissue" type="button" title="面紙盒">🧻</button>
+              <button class="gb-item" id="gb-map" type="button" title="探險地圖">🗺️</button>
+            </div>
+            <button class="glovebox-close-btn" id="glovebox-close-btn" type="button">▲ 關上手套箱</button>
           </div>
 
-          <button class="glovebox-close-btn" id="glovebox-close-btn" type="button">關上手套箱</button>
           <div class="floating-tissue" id="floating-tissue">🧻</div>
         </div>
+
+        <!-- Hidden climate badge references kept clean for JS state sync -->
+        <span id="lcd-auto" hidden></span>
+        <span id="lcd-ac" hidden></span>
 
       </div>
     </section>
   </main>
 
-  <script src="./app.js?v=12"></script>
+  <script src="./app.js?v=14"></script>
 </body>
 </html>

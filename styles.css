@@ -1,7 +1,14 @@
-/* 2017 Range Rover Evoque LHD — v6 Big-Button Unified Cockpit (1/3 Windshield : 2/3 Dashboard) */
+/* 2017 Range Rover Evoque LHD (Firenze Red) Photo-Locked Cockpit — v14
+   Aligned with MINI Clubman Hyde Park v13 design principles:
+   - Exact 1344 : 682 OEM cabin stage using CSS Container Queries (cqw / cqh)
+   - True 60fps 3D coastal highway behind transparent cutout windshield + red hood overlay
+   - Rotating real 3-spoke RANGE ROVER wheel with integrated spoke turn buttons
+   - Interactive brake & gas pedals strictly below wheel rim
+   - Fiber-optic ambient mood LED strips (no top windshield bar) + auto-rainbow mode
+   - Retains ALL Evoque-specific features (dual-zone climate, defrosts, recirc, Terrain Response,
+     rotary shifter, openable passenger glovebox + 5 toys) */
 :root {
-  --bg: #07090c;
-  --cabin-dark: #0f1217;
+  --bg: #07080a;
   --text: #f3f6fa;
   --text-muted: #9aa5b3;
   --amber: #ffab2e;
@@ -11,10 +18,21 @@
   --evoque-green: #22d37a;
   --danger-red: #ff3b30;
   --red-glow: rgba(255, 59, 48, 0.65);
+  --mood-color: #ffab2e;
+  --mood-soft: rgba(255, 171, 46, 0.24);
   --safe-l: env(safe-area-inset-left, 0px);
   --safe-r: env(safe-area-inset-right, 0px);
-  --safe-b: env(safe-area-inset-bottom, 0px);
 }
+
+.cockpit-unified.mood-amber  { --mood-color: #ffab2e; --mood-soft: rgba(255, 171, 46, 0.24); }
+.cockpit-unified.mood-blue   { --mood-color: #46c8ff; --mood-soft: rgba(70, 200, 255, 0.26); }
+.cockpit-unified.mood-green  { --mood-color: #22d37a; --mood-soft: rgba(34, 211, 122, 0.26); }
+.cockpit-unified.mood-red    { --mood-color: #ff453a; --mood-soft: rgba(255, 69, 58, 0.28); }
+.cockpit-unified.mood-purple { --mood-color: #c06bff; --mood-soft: rgba(192, 107, 255, 0.28); }
+.cockpit-unified.mood-pink   { --mood-color: #ff5ea8; --mood-soft: rgba(255, 94, 168, 0.28); }
+.cockpit-unified.mood-cyan   { --mood-color: #00f0d4; --mood-soft: rgba(0, 240, 212, 0.26); }
+.cockpit-unified.mood-gold   { --mood-color: #ffd54a; --mood-soft: rgba(255, 213, 74, 0.28); }
+.cockpit-unified.mood-off    { --mood-color: rgba(190, 200, 214, 0.25); --mood-soft: rgba(190, 200, 214, 0.04); }
 
 *, *::before, *::after {
   box-sizing: border-box;
@@ -29,13 +47,13 @@ html, body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #06080b;
+  background: var(--bg);
   color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang TC", "Noto Sans TC", "Segoe UI", sans-serif;
   touch-action: manipulation;
 }
 
-/* Rotate overlay for portrait phone */
+/* Portrait phone prompt */
 .rotate-overlay {
   display: none;
   position: fixed;
@@ -76,11 +94,13 @@ html, body {
   width: 100%;
   height: 100%;
   display: flex;
-  flex-direction: column;
-  background: #06080b;
+  align-items: center;
+  justify-content: center;
+  background: #07080a;
+  overflow: hidden;
 }
 
-/* Minimal top brand pill (sound/test buttons removed) */
+/* Minimal floating brand pill & toast */
 .hud-bar {
   position: absolute;
   top: 6px;
@@ -92,38 +112,29 @@ html, body {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  background: rgba(10, 12, 16, 0.7);
+  background: rgba(10, 12, 16, 0.72);
   backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 999px;
-  padding: 4px 11px;
+  padding: 3px 10px;
   font-size: 10px;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.9);
+  color: #f0f4f8;
 }
-.hud-brand .dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #6c7785;
-  transition: background 0.3s, box-shadow 0.3s;
-}
-.hud-brand .dot.on {
-  background: var(--evoque-green);
-  box-shadow: 0 0 8px var(--evoque-green);
-}
+.hud-brand .dot { width: 7px; height: 7px; border-radius: 50%; background: #6c7785; transition: background 0.3s, box-shadow 0.3s; }
+.hud-brand .dot.on { background: var(--evoque-green); box-shadow: 0 0 8px var(--evoque-green); }
 
 .hud-toast {
   position: absolute;
-  top: 26px;
+  top: 10px;
   left: 50%;
   transform: translateX(-50%) translateY(-6px);
-  z-index: 70;
-  background: rgba(12, 15, 20, 0.92);
-  border: 1px solid rgba(255, 171, 46, 0.58);
+  z-index: 80;
+  background: rgba(12, 15, 20, 0.94);
+  border: 1px solid rgba(255, 171, 46, 0.65);
   color: #ffe6bc;
-  padding: 5px 14px;
+  padding: 4px 14px;
   border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
@@ -136,75 +147,67 @@ html, body {
 .hud-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
 /* =========================================================
-   UNIFIED COCKPIT: 1/3 WINDSHIELD (33%) : 2/3 DASHBOARD (67%)
+   LOCKED 1344 : 682 OEM PHOTO STAGE
    ========================================================= */
 .cockpit-unified {
   position: relative;
   width: 100%;
   height: 100%;
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse at center, #14171d 0%, #050608 100%);
   overflow: hidden;
-  background: #0d1014;
 }
 
-/* TOP 1/3: Panoramic Red-Hood Windshield */
-.windshield-zone {
+.cockpit-stage {
   position: relative;
-  flex: 0 0 33%;
-  width: 100%;
+  width: min(100vw, calc(100vh * 1344 / 682));
+  height: min(100vh, calc(100vw * 682 / 1344));
+  container-type: size;
   overflow: hidden;
-  background: #141a22;
+  background: #0d1015;
+  box-shadow: 0 0 42px rgba(0, 0, 0, 0.92);
+}
+
+/* LAYER 1: Live 3D Coastal Highway Behind Transparent Cutout */
+.windshield-zone {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 35%;
+  z-index: 1;
+  overflow: hidden;
+  background: #1a2430;
 }
 .windshield-img {
   position: absolute;
-  inset: -4% -2%;
-  width: 104%;
-  height: 108%;
-  object-fit: cover;
-  object-position: center 55%;
-  transition: transform 0.25s ease-out;
-}
-.windshield-img.driving { animation: roadCruise 3.4s ease-in-out infinite alternate; }
-@keyframes roadCruise {
-  from { transform: scale(1.0) translateY(0); }
-  to { transform: scale(1.045) translateY(4px); }
-}
-
-.pillar-left, .pillar-right {
-  position: absolute;
-  top: 0;
+  left: -3%;
+  right: -3%;
   bottom: 0;
-  width: 24px;
-  z-index: 8;
+  width: 106%;
+  height: 54%;
+  object-fit: cover;
+  object-position: center bottom;
+  z-index: 2;
   pointer-events: none;
+  transition: transform 0.14s ease-out;
 }
-.pillar-left {
-  left: 0;
-  background: linear-gradient(90deg, #1b0a0c 0%, rgba(138, 26, 32, 0.85) 38%, rgba(28, 12, 14, 0.55) 75%, transparent 100%);
-  transform: skewX(-6deg) translateX(-6px);
-}
-.pillar-right {
-  right: 0;
-  background: linear-gradient(270deg, #1b0a0c 0%, rgba(138, 26, 32, 0.85) 38%, rgba(28, 12, 14, 0.55) 75%, transparent 100%);
-  transform: skewX(6deg) translateX(6px);
-}
+#road-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+#windshield-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 6; pointer-events: none; }
 
-.terrain-tint, .sunglasses-tint, .flashlight-beam {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
+.terrain-tint, .sunglasses-tint, .flashlight-beam { position: absolute; inset: 0; pointer-events: none; }
 .terrain-tint { z-index: 2; transition: background 0.4s ease; }
 .sunglasses-tint {
-  background: linear-gradient(180deg, rgba(16, 28, 42, 0.62) 0%, rgba(45, 34, 18, 0.35) 100%);
+  background: linear-gradient(180deg, rgba(16, 26, 38, 0.64) 0%, rgba(48, 36, 18, 0.34) 100%);
   opacity: 0;
   transition: opacity 0.35s ease;
   z-index: 3;
 }
 .sunglasses-tint.on { opacity: 1; }
 .flashlight-beam {
-  background: radial-gradient(circle at 50% 85%, rgba(255, 244, 180, 0.44) 0%, rgba(255, 232, 140, 0.14) 38%, transparent 72%);
+  background: radial-gradient(circle at 50% 85%, rgba(255, 244, 180, 0.48) 0%, rgba(255, 232, 140, 0.16) 40%, transparent 74%);
   opacity: 0;
   transition: opacity 0.25s ease;
   z-index: 3;
@@ -213,471 +216,619 @@ html, body {
 .flashlight-beam.on { opacity: 1; }
 .ac-breeze-bar {
   position: absolute;
-  bottom: 0;
-  left: 12%;
-  right: 12%;
-  height: 22px;
+  bottom: 16%;
+  left: 14%;
+  right: 14%;
+  height: 20%;
   pointer-events: none;
   z-index: 5;
   opacity: 0;
   transition: opacity 0.35s;
-  background: radial-gradient(ellipse at 50% 100%, rgba(120, 222, 255, 0.46), transparent 72%);
+  background: radial-gradient(ellipse at 50% 100%, rgba(120, 222, 255, 0.5), transparent 72%);
 }
 .ac-breeze-bar.on { opacity: 1; animation: breezePulse 1.8s ease-in-out infinite; }
 @keyframes breezePulse {
   0%, 100% { transform: scaleY(0.85); opacity: 0.65; }
   50% { transform: scaleY(1.25); opacity: 1; }
 }
-.windshield-mirror {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 14%;
-  min-width: 92px;
-  height: 17px;
-  background: linear-gradient(180deg, #090b0e, #1b2028);
-  border-radius: 0 0 10px 10px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-top: none;
-  z-index: 9;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 8px;
-  letter-spacing: 0.2em;
-  color: rgba(255, 255, 255, 0.55);
-}
 
-#road-canvas {
+/* LAYER 2: Real 2017 Range Rover Evoque LHD Dashboard Photo */
+.dashboard-photo {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: 1;
+  object-fit: fill;
+  z-index: 3;
   pointer-events: none;
 }
 
-#windshield-canvas {
+/* LAYER 2.5: Fiber-Optic Ambient Mood LED Light Strips */
+.ambient-led-svg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: 7;
-  pointer-events: none;
-}
-
-.dash-cowl {
-  position: relative;
-  flex: 0 0 5px;
-  width: 100%;
-  background: linear-gradient(180deg, #621317 0%, #1c1f24 38%, #0a0c10 100%);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
-  z-index: 12;
-}
-
-/* BOTTOM 2/3: Seamless Dashboard Deck */
-.dashboard-deck {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  width: 100%;
-  display: flex;
-  align-items: stretch;
-  background: #0d1014;
-  overflow: hidden;
-  padding-left: var(--safe-l);
-  padding-right: var(--safe-r);
-  padding-bottom: var(--safe-b);
-}
-
-.dash-zone {
-  position: relative;
-  height: 100%;
-  overflow: hidden;
-}
-.zone-driver { flex: 0 0 28%; z-index: 3; }
-.zone-center {
-  flex: 0 0 46%;
   z-index: 4;
-  display: flex;
-  flex-direction: column;
-  padding: 6px 8px 7px;
-}
-.zone-passenger { flex: 0 0 26%; z-index: 2; }
-
-.zone-bg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
   pointer-events: none;
-}
-.zone-driver .zone-bg {
-  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 84%, transparent 100%);
-  mask-image: linear-gradient(90deg, #000 0%, #000 84%, transparent 100%);
-}
-.zone-center::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: url('./assets/center_dash.jpg') center/cover no-repeat;
   opacity: 0.9;
-  pointer-events: none;
+  transition: opacity 0.45s ease;
 }
-.dashboard-deck::after {
-  content: "";
+.ambient-led-svg .led-halo {
+  fill: none;
+  stroke: var(--mood-color);
+  stroke-width: 8.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.58;
+  transition: stroke 0.35s ease;
+}
+.ambient-led-svg .led-core {
+  fill: none;
+  stroke: var(--mood-color);
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.96;
+  transition: stroke 0.35s ease;
+}
+.ambient-led-svg .led-filament {
+  fill: none;
+  stroke: #fffaf0;
+  stroke-width: 1.0;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.72;
+}
+.cockpit-unified.engine-off .ambient-led-svg,
+.cockpit-unified.mood-off .ambient-led-svg { opacity: 0; }
+
+.mood-ambient-glow {
   position: absolute;
   inset: 0;
+  z-index: 4;
   pointer-events: none;
-  z-index: 1;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.3) 0%, transparent 16%, transparent 88%, rgba(0, 0, 0, 0.4) 100%);
+  background:
+    radial-gradient(ellipse 32% 14% at 72% 43%, var(--mood-soft) 0%, transparent 70%),
+    radial-gradient(ellipse 20% 18% at 50% 56%, var(--mood-soft) 0%, transparent 65%),
+    radial-gradient(circle at 26% 42%, var(--mood-soft) 0%, transparent 14%);
+  mix-blend-mode: screen;
+  opacity: 0.5;
+  transition: opacity 0.4s;
 }
+.cockpit-unified.engine-off .mood-ambient-glow,
+.cockpit-unified.mood-off .mood-ambient-glow { opacity: 0; }
 
 /* =========================================================
-   DRIVER ZONE (Left 28%): Gauges + Corner Signals + Stalk + Wheel
+   A. DUAL CIRCULAR INSTRUMENT CLUSTER OVERLAY
    ========================================================= */
-.driver-cluster {
+.cluster-overlay {
   position: absolute;
-  top: 4%;
-  left: 7%;
-  width: 86%;
-  height: 31%;
+  left: 20.6%;
+  top: 34.0%;
+  width: 17.6%;
+  height: 14.5%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 4px 12px;
-  border-radius: 14px;
-  background: radial-gradient(circle at 50% 60%, rgba(16, 22, 32, 0.93), rgba(5, 7, 10, 0.97));
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow: inset 0 0 16px rgba(0, 0, 0, 0.92);
-  z-index: 14;
-  overflow: visible;
-}
-.gauge-slot {
-  position: relative;
-  width: 39%;
-  max-width: 84px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.gauge {
-  position: relative;
-  width: 100%;
-  max-width: 78px;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 1.5px solid rgba(210, 222, 236, 0.42);
-  background: radial-gradient(circle, #0e141c 56%, #182330 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.gauge::before { content: ""; position: absolute; inset: 4px; border-radius: 50%; border: 1px dashed rgba(215, 228, 245, 0.3); }
-.gauge-needle {
-  position: absolute;
-  bottom: 50%;
-  left: calc(50% - 1.3px);
-  width: 2.6px;
-  height: 39%;
-  background: linear-gradient(180deg, #ff453a 0%, #ffc2b8 100%);
-  transform-origin: bottom center;
-  transform: rotate(-125deg);
-  transition: transform 0.65s cubic-bezier(0.25, 0.85, 0.3, 1.15);
-  border-radius: 2px;
-  box-shadow: 0 0 6px rgba(255, 69, 58, 0.7);
-}
-.gauge-hub { width: 7px; height: 7px; border-radius: 50%; background: #d7dfe8; z-index: 2; }
-.gauge-label { position: absolute; bottom: 13%; font-size: 7.5px; color: rgba(235, 242, 250, 0.78); font-weight: 700; }
-.cluster-mid { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 22%; }
-.blinkers { display: flex; gap: 6px; font-size: 12px; color: rgba(34, 211, 122, 0.16); }
-.blinkers .blinker.active { color: var(--evoque-green); text-shadow: 0 0 8px var(--evoque-green); }
-.cluster-gear { font-size: 16px; font-weight: 800; color: #f4f7fb; line-height: 1; }
-.cluster-sub { font-size: 7.5px; color: var(--amber); letter-spacing: 0.04em; white-space: nowrap; }
-
-/* Enlarged Turn Signal Switches cleanly BELOW the left/right circular gauges (zero overlap) */
-.signal-btn {
-  position: absolute;
-  top: calc(100% + 9px);
-  width: 66px;
-  height: 48px;
-  border-radius: 12px;
-  border: 1.5px solid rgba(255, 255, 255, 0.34);
-  background: linear-gradient(180deg, #323c48, #161b22);
-  color: #e8eff8;
-  font-size: 20px;
-  font-weight: 800;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  z-index: 16;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.2);
-  transition: transform 0.1s, border-color 0.15s, background 0.15s, opacity 0.25s;
-}
-.signal-corner-l { left: 2px; }
-.signal-corner-r { right: 2px; }
-.signal-btn:active { transform: scale(0.93); }
-.signal-btn.active {
-  background: linear-gradient(180deg, rgba(34, 211, 122, 0.44), rgba(14, 122, 68, 0.58));
-  border-color: var(--evoque-green);
-  color: #caffdf;
-  box-shadow: 0 0 16px rgba(34, 211, 122, 0.68);
-}
-
-/* Steering Wheel with Authentic RANGE ROVER Emblem */
-.steering-wrap {
-  position: absolute;
-  bottom: -10%;
-  left: 46%;
-  width: 68%;
-  max-width: 245px;
-  aspect-ratio: 1;
-  transform: translateX(-50%);
-  z-index: 7;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  z-index: 5;
   pointer-events: none;
 }
-.steering-wheel {
+.dial-overlay {
   position: relative;
-  width: 100%;
-  height: 100%;
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-  pointer-events: auto;
-  cursor: grab;
-  touch-action: none;
-}
-.steering-wheel:active { cursor: grabbing; }
-.steering-wheel svg {
-  width: 100%;
-  height: 100%;
-  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.8));
-}
-.horn-hotspot {
-  position: absolute;
-  top: 38%;
-  left: 31%;
-  width: 38%;
-  height: 24%;
+  width: 39%;
+  aspect-ratio: 1;
   border-radius: 50%;
-  border: 1.5px solid rgba(220, 226, 234, 0.52);
-  background: radial-gradient(ellipse at 50% 35%, #2e3540 0%, #14181e 65%, #0c0f14 100%);
-  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.22), 0 3px 10px rgba(0, 0, 0, 0.85);
+}
+.dial-needle {
+  position: absolute;
+  bottom: 50%;
+  left: calc(50% - 0.14cqw);
+  width: 0.28cqw;
+  height: 39%;
+  background: linear-gradient(180deg, #ff453a 0%, #ffc4be 100%);
+  transform-origin: bottom center;
+  transform: rotate(-125deg);
+  transition: transform 0.35s cubic-bezier(0.25, 0.85, 0.3, 1.05);
+  border-radius: 2px;
+  box-shadow: 0 0 0.5cqw rgba(255, 69, 58, 0.85);
+}
+.dial-hub {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.72cqw;
+  height: 0.72cqw;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f4f6f8, #585d64);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+
+.cluster-center-lcd {
+  width: 24%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 1px;
-  cursor: pointer;
-  z-index: 3;
-  padding: 2px;
-  transition: transform 0.1s, box-shadow 0.15s;
+  gap: 0.25cqh;
+  background: rgba(8, 12, 18, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 0.4cqw;
+  padding: 0.25cqh 0.2cqw;
+  transform: translateY(-10%);
 }
-.horn-hotspot:active { transform: scale(0.92); box-shadow: 0 0 16px var(--amber-glow); }
-.rr-wordmark {
-  font-size: 7.5px;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  line-height: 1.15;
-  color: #edf2f7;
-  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.9);
-  font-family: "Gill Sans", "Optima", "Trebuchet MS", "Segoe UI", sans-serif;
-  white-space: nowrap;
+.cl-blinkers { display: flex; gap: 0.7cqw; font-size: 0.78cqw; color: rgba(34, 211, 122, 0.16); line-height: 1; }
+.cl-blinkers .blinker.active { color: var(--evoque-green); text-shadow: 0 0 0.6cqw var(--evoque-green); }
+.cl-speed { font-size: 0.78cqw; font-weight: 800; color: #f6fbff; line-height: 1.05; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cl-speed small { font-size: 0.46cqw; opacity: 0.8; }
+.cl-speed.braking { color: #ff8c85; }
+.cl-bot { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 0 0.15cqw; line-height: 1; }
+.cl-gear { font-size: 0.78cqw; font-weight: 900; color: var(--amber); }
+.cl-sub { font-size: 0.45cqw; font-weight: 700; color: #a7b8cc; white-space: nowrap; }
+
+/* =========================================================
+   B. REAL ROTATING 3-SPOKE RANGE ROVER STEERING WHEEL
+   Centered over real spline hub: left 26.3%, top 54.2%
+   ========================================================= */
+.wheel-interactive-zone {
+  position: absolute;
+  left: 26.3%;
+  top: 54.2%;
+  width: 28.2%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  z-index: 6;
+  cursor: grab;
+  touch-action: none;
 }
-.rr-oval-bar {
-  width: 64%;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(220, 228, 238, 0.7), transparent);
-  margin: 1px 0;
+.wheel-interactive-zone:active { cursor: grabbing; }
+.wheel-rotor {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  transform-origin: 50% 50%;
+  will-change: transform;
+  filter: drop-shadow(0 0.45cqw 0.9cqw rgba(0, 0, 0, 0.72));
+}
+.wheel-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  -webkit-user-drag: none;
 }
 
-/* Big Finger-Friendly Wiper / Washer Stalk */
-.stalk-assembly {
+/* Horn hotspot over the authentic RANGE ROVER silver emblem (rotates with wheel!) */
+.wheel-horn-hotspot {
   position: absolute;
-  right: 2%;
-  bottom: 9%;
+  left: 50%;
+  top: 48.5%;
+  width: 31%;
+  height: 24%;
+  transform: translate(-50%, -50%);
+  border-radius: 0.8cqw;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  z-index: 4;
+  transition: box-shadow 0.15s, background 0.15s;
+}
+.wheel-horn-hotspot:active {
+  background: rgba(255, 171, 46, 0.2);
+  box-shadow: 0 0 1.4cqw var(--amber-glow);
+}
+
+/* Left & Right Turn Signal Buttons mounted cleanly on rotating wheel spokes */
+.wheel-turn-btn {
+  position: absolute;
+  top: 50.2%;
+  width: 14.5%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  z-index: 5;
+  border-radius: 50%;
+  border: 1.4px solid rgba(220, 228, 238, 0.65);
+  background: radial-gradient(circle at 38% 30%, #3a404a 0%, #15181e 75%, #0c0e12 100%);
+  color: #f0f4f8;
+  font-size: 1.35cqw;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  box-shadow: 0 0.28cqw 0.8cqw rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  transition: transform 0.1s, border-color 0.15s, background 0.15s, box-shadow 0.15s, opacity 0.2s;
+}
+.wheel-turn-btn.turn-l { left: 19.6%; }
+.wheel-turn-btn.turn-r { left: 80.4%; }
+.wheel-turn-btn:active { transform: translate(-50%, -50%) scale(0.91); }
+.wheel-turn-btn.armed { border-color: rgba(34, 211, 122, 0.56); color: rgba(168, 255, 208, 0.82); }
+.wheel-turn-btn.blink-lit {
+  background: radial-gradient(circle at 38% 30%, rgba(34, 211, 122, 0.9), rgba(10, 128, 68, 0.96));
+  border-color: #b8ffda;
+  color: #ffffff;
+  box-shadow: 0 0 1.4cqw rgba(34, 211, 122, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+/* =========================================================
+   B2. INTERACTIVE BRAKE & GAS PEDALS (strictly below wheel rim!)
+   ========================================================= */
+.foot-pedal {
+  position: absolute;
+  bottom: 1.8%;
   z-index: 15;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
-  width: 90px;
-  padding: 6px 5px 7px;
-  border-radius: 14px;
-  background: rgba(12, 16, 22, 0.9);
-  border: 1.5px solid rgba(70, 200, 255, 0.65);
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.72), 0 0 12px rgba(70, 200, 255, 0.22);
+  justify-content: space-between;
+  padding: 0.45cqh 0.28cqw 0.45cqh;
+  cursor: pointer;
+  touch-action: none;
+  color: #f6f4ef;
+  background:
+    linear-gradient(155deg, rgba(232, 236, 242, 0.34) 0%, rgba(145, 152, 162, 0.22) 45%, rgba(44, 48, 56, 0.88) 100%),
+    linear-gradient(180deg, #3c4049 0%, #17191e 100%);
+  border-radius: 0.65cqw 0.65cqw 0.45cqw 0.45cqw;
+  box-shadow: 0 0.35cqw 0.9cqw rgba(0, 0, 0, 0.86), inset 0 1.2px 1px rgba(255, 255, 255, 0.42);
+  transition: transform 0.08s ease-out, box-shadow 0.12s, border-color 0.12s, background 0.12s;
+  transform-origin: center bottom;
+}
+.pedal-brake {
+  left: 29.8%;
+  width: 5.0%;
+  height: 11.4%;
+  border: 1.4px solid rgba(255, 92, 84, 0.82);
+}
+.pedal-gas {
+  left: 35.4%;
+  width: 4.5%;
+  height: 14.0%;
+  border: 1.4px solid rgba(58, 224, 134, 0.82);
+}
+.pedal-ribs {
+  width: 78%;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 0.26cqw;
+  padding: 0.06cqh 0.15cqw 0.2cqh;
+  pointer-events: none;
+}
+.pedal-ribs span {
+  flex: 1 1 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #16181c 0%, #2a2d33 50%, #0e1014 100%);
+}
+.pedal-label {
+  font-size: 0.82cqw;
+  font-weight: 900;
+  line-height: 1;
+  padding: 0.18cqh 0.28cqw;
+  border-radius: 0.3cqw;
+  background: rgba(10, 11, 14, 0.88);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.pedal-brake .pedal-label { color: #ff9c96; border: 1px solid rgba(255, 82, 74, 0.5); }
+.pedal-gas .pedal-label { color: #8cffc1; border: 1px solid rgba(34, 211, 122, 0.5); }
+
+.foot-pedal.pressed.pedal-brake, .foot-pedal:active.pedal-brake {
+  transform: perspective(180px) rotateX(24deg) translateY(0.4cqh) scale(0.95);
+  border-color: #ff453a;
+  background: linear-gradient(160deg, rgba(255, 75, 65, 0.58) 0%, rgba(165, 24, 18, 0.88) 100%);
+  box-shadow: 0 0 1.3cqw rgba(255, 59, 48, 0.92);
+}
+.foot-pedal.pressed.pedal-gas, .foot-pedal:active.pedal-gas {
+  transform: perspective(180px) rotateX(26deg) translateY(0.45cqh) scale(0.96);
+  border-color: #36e88b;
+  background: linear-gradient(160deg, rgba(56, 232, 140, 0.54) 0%, rgba(16, 128, 68, 0.88) 100%);
+  box-shadow: 0 0 1.3cqw rgba(34, 211, 122, 0.92);
+}
+
+/* =========================================================
+   C. START / ENGINE / STOP (Real OEM Spot: x=40.7%, y=42.8%)
+   ========================================================= */
+.hw-btn {
+  position: relative;
+  border-radius: 0.55cqw;
+  border: 1.2px solid rgba(210, 222, 236, 0.28);
+  background: linear-gradient(180deg, #323740 0%, #15181e 100%);
+  color: #edf2f7;
+  font-size: 0.78cqw;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.05;
+  cursor: pointer;
+  padding: 0.16cqh 0.2cqw;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 2px 4px rgba(0, 0, 0, 0.55);
+  transition: transform 0.08s, border-color 0.15s, opacity 0.2s;
+  white-space: nowrap;
+}
+.hw-btn:active { transform: scale(0.94); }
+.hw-btn .led {
+  position: absolute;
+  top: 0.22cqh;
+  right: 0.22cqw;
+  width: 0.34cqw;
+  height: 0.34cqw;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+}
+.hw-btn.on-amber { border-color: rgba(255, 171, 46, 0.92); color: #ffe3b0; }
+.hw-btn.on-amber .led { background: var(--amber); box-shadow: 0 0 0.45cqw var(--amber); }
+.hw-btn.on-blue { border-color: rgba(70, 200, 255, 0.92); color: #ccf2ff; }
+.hw-btn.on-blue .led { background: var(--ice-blue); box-shadow: 0 0 0.45cqw var(--ice-blue); }
+
+.hw-btn.btn-engine.start-spot {
+  position: absolute;
+  left: 40.3%;
+  top: 41.8%;
+  width: 4.35%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  z-index: 14;
+  border-radius: 50%;
+  padding: 0.22cqw;
+  background: linear-gradient(145deg, #d7dde5 0%, #8f98a2 48%, #5e6670 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 0.3cqw 0.9cqw rgba(0, 0, 0, 0.85), inset 0 1px 1px rgba(255, 255, 255, 0.65);
+}
+.hw-btn.btn-engine.start-spot:active { transform: translate(-50%, -50%) scale(0.92); }
+.eng-cap {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #2b3036 0%, #171a1f 68%, #0e1014 100%);
+  border: 1px solid rgba(0, 0, 0, 0.85);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.72);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.12;
+  padding: 0.1cqw;
+}
+.eng-word { display: block; font-weight: 800; letter-spacing: 0.04em; color: #b6bec8; white-space: nowrap; transition: color 0.2s, text-shadow 0.2s; }
+.eng-start, .eng-stop { font-size: 0.56cqw; }
+.eng-mid { font-size: 0.42cqw; letter-spacing: 0.06em; margin: 0.04cqh 0; color: #d0d7df; }
+
+.hw-btn.btn-engine.running {
+  background: linear-gradient(145deg, #e0766f 0%, #a5342d 50%, #611d19 100%);
+  border-color: var(--danger-red);
+  box-shadow: 0 0 1.2cqw var(--red-glow);
+}
+.hw-btn.btn-engine.running .eng-start { color: #828a94; }
+.hw-btn.btn-engine.running .eng-stop { color: #ffe3e0; text-shadow: 0 0 0.55cqw rgba(255, 59, 48, 0.9); }
+
+.hw-btn.btn-engine.start-invite {
+  border-color: rgba(34, 211, 122, 0.95);
+  animation: startInvite 2.2s ease-in-out infinite;
+}
+.hw-btn.btn-engine.start-invite .eng-start { color: #dcffec; text-shadow: 0 0 0.55cqw rgba(34, 211, 122, 0.88); }
+@keyframes startInvite {
+  0%, 100% { box-shadow: 0 0 0.45cqw rgba(34, 211, 122, 0.45); }
+  50% { box-shadow: 0 0 1.45cqw rgba(34, 211, 122, 0.95); }
+}
+.hw-btn.btn-engine.hint-flash { animation: engineHintFlash 0.45s ease 2 !important; border-color: #ffdd66 !important; }
+@keyframes engineHintFlash {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); box-shadow: 0 0 0.8cqw rgba(255, 204, 51, 0.55); }
+  50% { transform: translate(-50%, -50%) scale(1.12); box-shadow: 0 0 1.8cqw rgba(255, 204, 51, 0.98); }
+}
+
+/* =========================================================
+   D. WIPER & WASHER STALK (Left of wheel, zero overlap!)
+   ========================================================= */
+.stalk-assembly {
+  position: absolute;
+  left: 5.5%;
+  width: 6.4%;
+  top: 47.0%;
+  bottom: 16.6%;
+  z-index: 14;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35cqh;
+  padding: 0.55cqh 0.35cqw 0.7cqh;
+  border-radius: 1.0cqw;
+  background: rgba(12, 16, 22, 0.92);
+  border: 1.4px solid rgba(70, 200, 255, 0.65);
+  box-shadow: 0 0.5cqw 1.4cqw rgba(0, 0, 0, 0.78), 0 0 0.8cqw rgba(70, 200, 255, 0.22);
   touch-action: none;
 }
 .stalk-btn {
   width: 100%;
-  min-height: 42px;
-  border-radius: 10px;
-  border: 1.5px solid rgba(255, 255, 255, 0.26);
-  background: linear-gradient(180deg, #323b47 0%, #1a2028 100%);
-  color: #f2f7ff;
-  font-size: 13px;
+  flex: 1 1 0;
+  min-height: 0;
+  border-radius: 0.65cqw;
+  border: 1.2px solid rgba(255, 255, 255, 0.28);
+  background: linear-gradient(180deg, #323944 0%, #181d24 100%);
+  color: #f4f7fb;
+  font-size: 0.9cqw;
   font-weight: 800;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: transform 0.12s, background 0.15s, border-color 0.15s;
+  padding: 0;
+  white-space: nowrap;
 }
 .stalk-btn.up:active, .stalk-btn.up.flash {
   background: linear-gradient(180deg, #1ea3e8 0%, #0e6ca6 100%);
   border-color: #8be0ff;
-  transform: translateY(-2px);
-  box-shadow: 0 0 14px var(--ice-glow);
+  box-shadow: 0 0 1.0cqw var(--ice-glow);
 }
 .stalk-btn.down:active, .stalk-btn.down.active {
   background: linear-gradient(180deg, #e0911f 0%, #a45e08 100%);
   border-color: #ffd083;
   color: #fff;
 }
-.stalk-lever-visual { position: relative; width: 100%; height: 22px; display: flex; align-items: center; justify-content: center; }
+.stalk-lever-visual { position: relative; width: 100%; flex: 0 0 2.5cqh; display: flex; align-items: center; justify-content: center; }
 .stalk-arm {
-  width: 58px;
-  height: 12px;
-  border-radius: 6px 10px 10px 6px;
-  background: linear-gradient(180deg, #525c69 0%, #20252c 55%, #11151a 100%);
+  width: 72%;
+  height: 1.5cqh;
+  border-radius: 0.4cqw 0.7cqw 0.7cqw 0.4cqw;
+  background: linear-gradient(180deg, #525964 0%, #20242a 55%, #111317 100%);
   border: 1px solid rgba(255, 255, 255, 0.28);
   transform-origin: left center;
   transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  padding-right: 4px;
+  padding-right: 0.25cqw;
 }
-.stalk-arm::after { content: ""; width: 8px; height: 5px; border-radius: 2px; background: #9aa7b5; }
+.stalk-arm::after { content: ""; width: 0.5cqw; height: 0.65cqh; border-radius: 0.15cqw; background: #9aa7b5; }
 .stalk-arm.flick-up { transform: rotate(-28deg); }
 .stalk-arm.flick-down { transform: rotate(22deg); }
-.stalk-status { font-size: 9.5px; color: #9edcff; font-weight: 700; text-align: center; line-height: 1.1; }
+.stalk-status { font-size: 0.72cqw; color: #9edcff; font-weight: 700; text-align: center; line-height: 1.05; white-space: nowrap; }
 
 /* =========================================================
-   CENTER ZONE (46%): Compact Display (~2/3 size) + BIG Buttons
+   E0. HAZARD WARNING BUTTON (Top Center Above InControl Screen)
    ========================================================= */
-.console-inner {
-  position: relative;
-  z-index: 3;
-  width: 100%;
-  height: 100%;
+.btn-hazard.hazard-top-spot {
+  position: absolute;
+  left: 50.0%;
+  top: 42.6%;
+  width: 4.0%;
+  height: 5.4%;
+  transform: translate(-50%, -50%);
+  z-index: 15;
+  border-radius: 0.55cqw;
+  border: 1.4px solid rgba(255, 92, 84, 0.72);
+  background: linear-gradient(180deg, #2e1717 0%, #160c0d 100%);
+  color: #ff5b52;
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 0 1%;
+  align-items: center;
+  justify-content: center;
+  padding: 0.3cqh 0.35cqw;
+  cursor: pointer;
+  box-shadow: 0 0.25cqw 0.8cqw rgba(0, 0, 0, 0.8);
+}
+.hazard-tri-svg { width: 100%; height: 100%; display: block; }
+.btn-hazard.blinking { animation: hazardFlash 0.5s steps(1, end) infinite; }
+@keyframes hazardFlash {
+  0%, 49% { background: linear-gradient(180deg, #ff3b30, #a81c14); border-color: #ffd0cc; color: #ffffff; box-shadow: 0 0 1.2cqw var(--red-glow); }
+  50%, 100% { background: linear-gradient(180deg, #2e1717, #160c0d); color: #ff5b52; }
 }
 
-/* Taller InControl Display (same width, +height for clearer camera/map/home view) */
-.incontrol-screen {
-  position: relative;
-  flex: 0 0 36%;
-  min-height: 76px;
-  border-radius: 8px;
+/* =========================================================
+   E. WIDE 8-INCH INCONTROL TOUCH PRO SCREEN
+   Exact pixel-locked recess: x=41.2%, y=47.2%, w=17.6%, h=15.6%
+   ========================================================= */
+.evoque-screen {
+  position: absolute;
+  left: 41.2%;
+  top: 47.2%;
+  width: 17.6%;
+  height: 15.6%;
+  z-index: 10;
+  border-radius: 0.65cqw;
   overflow: hidden;
   background: linear-gradient(180deg, #101925 0%, #090f17 100%);
-  border: 1.5px solid rgba(198, 210, 224, 0.44);
-  box-shadow: inset 0 0 16px rgba(0, 0, 0, 0.8);
+  border: 1.2px solid rgba(200, 214, 228, 0.42);
+  box-shadow: inset 0 0 1.1cqw rgba(0, 0, 0, 0.88);
   display: flex;
   flex-direction: column;
 }
+.screen-top-strip {
+  flex: 0 0 auto;
+  height: 18%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0.5cqw;
+  background: rgba(6, 9, 14, 0.72);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.58cqw;
+  font-weight: 800;
+  color: #b7d2f2;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.scr-badge { color: var(--evoque-green); font-size: 0.54cqw; }
+.scr-speed { color: var(--amber); }
+
 .screen-content {
   position: relative;
-  flex: 1;
+  flex: 1 1 0;
   min-height: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 3px 6px;
+  padding: 0.28cqh 0.3cqw;
   overflow: hidden;
 }
-.screen-pane { display: none; width: 100%; height: 100%; align-items: center; justify-content: center; gap: 6px; }
+.screen-pane { display: none; width: 100%; height: 100%; align-items: center; justify-content: center; gap: 0.3cqw; }
 .screen-pane.active { display: flex; }
 
-.home-grid { width: 100%; height: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.home-grid { width: 100%; height: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.28cqw; }
 .home-tile {
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 0.4cqw;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 1px 3px;
+  padding: 0.1cqw;
   text-align: center;
+  min-width: 0;
 }
-.home-tile .big { font-size: 13px; font-weight: 700; color: #f6fbff; font-variant-numeric: tabular-nums; line-height: 1.1; }
-.home-tile .sm { font-size: 8.5px; color: #93a7be; }
+.home-tile .big { font-size: 0.78cqw; font-weight: 800; color: #f6fbff; line-height: 1.08; white-space: nowrap; }
+.home-tile .sm { font-size: 0.48cqw; color: #93a7be; white-space: nowrap; }
 
-.nav-map { position: relative; width: 100%; height: 100%; border-radius: 5px; background: #0d212b; overflow: hidden; }
+.nav-map { position: relative; width: 100%; height: 100%; border-radius: 0.35cqw; background: #0d212b; overflow: hidden; }
 .nav-map svg { width: 100%; height: 100%; }
-.nav-badge { position: absolute; top: 2px; left: 5px; font-size: 8px; background: rgba(8, 12, 18, 0.8); padding: 1px 5px; border-radius: 4px; color: #8ee7ff; }
+.nav-badge { position: absolute; top: 0.2cqh; left: 0.35cqw; font-size: 0.52cqw; background: rgba(8, 12, 18, 0.8); padding: 0.08cqh 0.3cqw; border-radius: 0.25cqw; color: #8ee7ff; }
 
-.radio-pane { width: 100%; justify-content: space-between; padding: 0 6px; }
-.radio-info { display: flex; flex-direction: column; gap: 1px; }
-.radio-station { font-size: 12px; font-weight: 700; color: #ffe3b0; }
-.radio-sub { font-size: 8.5px; color: #8fa4b8; }
-.radio-btns { display: flex; gap: 6px; align-items: center; }
+.radio-pane { width: 100%; justify-content: space-between; padding: 0 0.35cqw; }
+.radio-info { display: flex; flex-direction: column; gap: 0.1cqh; min-width: 0; }
+.radio-station { font-size: 0.7cqw; font-weight: 800; color: #ffe3b0; white-space: nowrap; }
+.radio-sub { font-size: 0.48cqw; color: #8fa4b8; white-space: nowrap; }
+.radio-btns { display: flex; gap: 0.25cqw; align-items: center; }
 .mini-ctrl {
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.14);
   color: #eef5ff;
-  border-radius: 7px;
-  font-size: 13px;
+  border-radius: 0.35cqw;
+  font-size: 0.72cqw;
   font-weight: 700;
-  padding: 5px 12px;
+  padding: 0.2cqh 0.5cqw;
   cursor: pointer;
 }
-.mini-ctrl.active { border-color: var(--amber); background: rgba(255, 171, 46, 0.28); color: var(--amber); }
-.eq-bars { display: flex; align-items: flex-end; gap: 2px; height: 18px; }
-.eq-bars span { width: 3.5px; height: 4px; background: var(--ice-blue); border-radius: 2px; }
+.mini-ctrl.active { border-color: var(--amber); background: rgba(255, 171, 46, 0.3); color: var(--amber); }
+.eq-bars { display: flex; align-items: flex-end; gap: 0.14cqw; height: 1.5cqh; }
+.eq-bars span { width: 0.22cqw; height: 0.35cqh; background: var(--ice-blue); border-radius: 2px; }
 .eq-bars.playing span:nth-child(1) { animation: eq 0.55s ease-in-out infinite alternate; }
 .eq-bars.playing span:nth-child(2) { animation: eq 0.42s ease-in-out infinite alternate 0.1s; }
 .eq-bars.playing span:nth-child(3) { animation: eq 0.65s ease-in-out infinite alternate 0.2s; }
 .eq-bars.playing span:nth-child(4) { animation: eq 0.48s ease-in-out infinite alternate 0.15s; }
-@keyframes eq { from { height: 4px; } to { height: 18px; } }
+@keyframes eq { from { height: 0.35cqh; } to { height: 1.5cqh; } }
 
-.cam-view { position: relative; width: 100%; height: 100%; background: #0e1318; border-radius: 4px; overflow: hidden; }
+.cam-view { position: relative; width: 100%; height: 100%; background: #0e1318; border-radius: 0.3cqw; overflow: hidden; }
 #camera-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.cam-rec {
-  position: absolute;
-  top: 3px;
-  left: 6px;
-  font-size: 7.5px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  color: #ff5b52;
-  background: rgba(8, 10, 14, 0.72);
-  padding: 1px 5px;
-  border-radius: 4px;
-  text-shadow: 0 0 6px rgba(255, 59, 48, 0.65);
-}
-.cam-label {
-  position: absolute;
-  top: 3px;
-  right: 6px;
-  font-size: 8px;
-  color: #ffcb6b;
-  font-weight: 700;
-  background: rgba(8, 10, 14, 0.72);
-  padding: 1px 5px;
-  border-radius: 4px;
-}
+.cam-rec { position: absolute; top: 0.55cqh; left: 0.4cqw; font-size: 0.48cqw; font-weight: 800; color: #ff5b52; background: rgba(8, 10, 14, 0.78); padding: 0.08cqh 0.28cqw; border-radius: 0.2cqw; }
+.cam-label { position: absolute; top: 0.55cqh; right: 0.4cqw; font-size: 0.48cqw; color: #ffcb6b; font-weight: 700; background: rgba(8, 10, 14, 0.78); padding: 0.08cqh 0.28cqw; border-radius: 0.2cqw; }
 
 .offroad-pane { width: 100%; justify-content: space-around; text-align: center; }
 .offroad-stat { display: flex; flex-direction: column; align-items: center; }
-.offroad-stat .val { font-size: 13px; font-weight: 700; color: #8ee7ff; font-variant-numeric: tabular-nums; }
-.offroad-stat .lbl { font-size: 8px; color: #93a7be; }
+.offroad-stat .val { font-size: 0.76cqw; font-weight: 800; color: #8ee7ff; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.offroad-stat .lbl { font-size: 0.48cqw; color: #93a7be; white-space: nowrap; }
 
 .screen-tabs {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  height: 24px;
-  background: rgba(6, 9, 13, 0.94);
+  height: 22%;
+  min-height: 16px;
+  background: rgba(6, 9, 13, 0.96);
   border-top: 1px solid rgba(255, 255, 255, 0.14);
 }
 .screen-tab {
@@ -685,114 +836,202 @@ html, body {
   border-right: 1px solid rgba(255, 255, 255, 0.08);
   background: transparent;
   color: #a4b3c5;
-  font-size: 10.5px;
-  font-weight: 700;
+  font-size: 0.6cqw;
+  font-weight: 800;
+  cursor: pointer;
+  padding: 0;
+  white-space: nowrap;
+}
+.screen-tab:last-child { border-right: none; }
+.screen-tab.active { background: rgba(70, 200, 255, 0.28); color: #f0fbff; }
+
+/* =========================================================
+   F. CENTER WATERFALL CONTROL STACK (Retaining 100% Evoque Controls!)
+   x=40.8%, w=18.4%, y=63.8%..98.6%
+   ========================================================= */
+.center-lower-stack {
+  position: absolute;
+  left: 40.8%;
+  width: 18.4%;
+  top: 63.8%;
+  bottom: 2.0%;
+  z-index: 14;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.45cqh;
+  padding: 0.6cqh 0.42cqw;
+  border-radius: 0.9cqw;
+  background: linear-gradient(180deg, rgba(20, 22, 28, 0.94) 0%, rgba(10, 12, 16, 0.96) 100%);
+  border: 1.4px solid rgba(200, 214, 228, 0.34);
+  box-shadow: 0 0.5cqw 1.4cqw rgba(0, 0, 0, 0.86), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.cs-row { flex: 1 1 0; min-height: 0; width: 100%; display: flex; align-items: stretch; gap: 0.26cqw; }
+
+/* Row 1: Dual-Zone Temp + AUTO */
+.zone-temp-grp {
+  flex: 1.35 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.14cqw;
+  background: rgba(6, 9, 14, 0.92);
+  border: 1px solid rgba(110, 150, 190, 0.38);
+  border-radius: 0.5cqw;
+  padding: 0 0.16cqw;
+}
+.dial-step {
+  flex: 0 0 1.35cqw;
+  height: 82%;
+  border: none;
+  border-radius: 0.36cqw;
+  background: rgba(255, 255, 255, 0.14);
+  color: #f4f8fc;
+  font-size: 0.95cqw;
+  font-weight: 800;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
   padding: 0;
 }
-.screen-tab:last-child { border-right: none; }
-.screen-tab.active { background: rgba(70, 200, 255, 0.24); color: #f0fbff; }
-
-/* BIG Hardware Quick Button Strip */
-.button-strip {
-  display: grid;
-  grid-template-columns: 1.25fr repeat(6, 1fr);
-  gap: 5px;
-  flex: 1.0;
-  min-height: 36px;
-}
-.hw-btn {
-  position: relative;
-  border-radius: 8px;
-  border: 1.5px solid rgba(255, 255, 255, 0.22);
-  background: linear-gradient(180deg, #323944 0%, #161a20 100%);
-  color: #e6ecf3;
-  font-size: 10.5px;
-  font-weight: 800;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  line-height: 1.1;
+.dial-step:active { background: rgba(255, 171, 46, 0.45); transform: scale(0.92); }
+.lcd-temp { font-size: 0.78cqw; font-weight: 800; color: #ffd38c; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lcd-temp.off { color: #465260; }
+.btn-auto {
+  flex: 0.92 1 0;
+  min-width: 0;
+  background: linear-gradient(180deg, #3a424e, #191e24);
+  border: 1.2px solid rgba(255, 255, 255, 0.32);
+  color: #f3f7fb;
+  font-size: 0.74cqw;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  border-radius: 0.5cqw;
   cursor: pointer;
-  padding: 3px 2px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 3px 5px rgba(0, 0, 0, 0.52);
-  transition: transform 0.08s, border-color 0.15s;
+  padding: 0;
 }
-.hw-btn:active { transform: scale(0.94) translateY(1px); }
-.hw-btn .led { position: absolute; top: 4px; right: 4px; width: 5px; height: 5px; border-radius: 50%; background: rgba(255, 255, 255, 0.16); }
-.hw-btn.on-amber { border-color: rgba(255, 171, 46, 0.85); color: #ffe3b0; }
-.hw-btn.on-amber .led { background: var(--amber); box-shadow: 0 0 7px var(--amber); }
-.hw-btn.on-blue { border-color: rgba(70, 200, 255, 0.9); color: #ccf2ff; }
-.hw-btn.on-blue .led { background: var(--ice-blue); box-shadow: 0 0 7px var(--ice-blue); }
-.hw-btn.btn-engine {
-  background: linear-gradient(145deg, #cfd6de 0%, #8f98a2 48%, #5e6670 100%);
-  border: 1.5px solid rgba(255, 255, 255, 0.72);
-  border-radius: 999px;
-  padding: 4px;
-  box-shadow: 0 3px 9px rgba(0, 0, 0, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.65);
+.btn-auto.active {
+  background: linear-gradient(180deg, #f39a19, #b26305);
+  border-color: #ffd388;
+  color: #fff;
+  box-shadow: 0 0 0.8cqw var(--amber-glow);
 }
-.eng-cap {
-  width: 100%;
-  height: 100%;
-  border-radius: 999px;
-  background: radial-gradient(circle at 50% 35%, #2b3036 0%, #171a1f 68%, #0e1014 100%);
-  border: 1.5px solid rgba(0, 0, 0, 0.85);
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.7), inset 0 -1px 1px rgba(255, 255, 255, 0.08);
+
+/* Row 2: 7-Bar Fan + A/C + Recirc */
+.fan-group {
+  flex: 1.65 1 0;
+  min-width: 0;
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.2cqw;
+  background: rgba(6, 9, 14, 0.9);
+  border: 1px solid rgba(110, 150, 190, 0.32);
+  border-radius: 0.5cqw;
+  padding: 0 0.2cqw;
+}
+.wing-btn {
+  flex: 0 0 1.45cqw;
+  height: 82%;
+  border: none;
+  border-radius: 0.36cqw;
+  background: rgba(255, 255, 255, 0.14);
+  color: #eef5ff;
+  font-size: 0.95cqw;
+  font-weight: 800;
+  display: flex;
   align-items: center;
   justify-content: center;
-  line-height: 1.02;
-  padding: 1px 2px;
+  cursor: pointer;
+  padding: 0;
 }
-.eng-word {
-  display: block;
+.wing-btn:active { background: rgba(70, 200, 255, 0.35); transform: scale(0.92); }
+.fan-bars { flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 0.16cqw; height: 64%; }
+.fan-bar { width: 0.36cqw; border-radius: 1px; background: #26313d; transition: background 0.2s, box-shadow 0.2s; }
+.fan-bar:nth-child(1) { height: 28%; }
+.fan-bar:nth-child(2) { height: 40%; }
+.fan-bar:nth-child(3) { height: 52%; }
+.fan-bar:nth-child(4) { height: 64%; }
+.fan-bar:nth-child(5) { height: 76%; }
+.fan-bar:nth-child(6) { height: 88%; }
+.fan-bar:nth-child(7) { height: 100%; }
+.fan-bar.lit { background: var(--ice-blue); box-shadow: 0 0 0.4cqw var(--ice-blue); }
+
+.cs-pill { flex: 0.72 1 0; min-width: 0; font-size: 0.68cqw; padding: 0; }
+.cs-row-util .cs-pill { flex: 1 1 0; font-size: 0.88cqw; }
+.cs-row-util #btn-fdefrost, .cs-row-util #btn-rdefrost { flex: 1.38 1 0; font-size: 0.62cqw; }
+.util-rain-svg { width: 1.35cqw; height: 1.25cqw; display: block; pointer-events: none; }
+
+.mood-pill.active { border-color: var(--mood-color); color: #fff; box-shadow: 0 0 0.6cqw var(--mood-soft); }
+.mood-pill.mood-auto {
+  border-color: #ffffff;
+  background: linear-gradient(135deg, rgba(255, 90, 140, 0.45), rgba(70, 200, 255, 0.45), rgba(34, 211, 122, 0.45));
+}
+
+/* Row 4: Terrain Response (Evoque signature!) */
+.terrain-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  border-radius: 0.46cqw;
+  border: 1.2px solid rgba(255, 255, 255, 0.22);
+  background: #1c222a;
+  color: #c2cedb;
+  font-size: 0.72cqw;
   font-weight: 800;
-  letter-spacing: 0.06em;
-  color: #aeb6c0;
-  transition: color 0.2s, text-shadow 0.2s;
+  padding: 0;
+  cursor: pointer;
   white-space: nowrap;
 }
-.eng-start, .eng-stop { font-size: 9.5px; }
-.eng-mid { font-size: 7px; letter-spacing: 0.09em; margin: 1px 0; color: #c4ccd5; }
+.terrain-btn:active { transform: scale(0.93); }
+.terrain-btn.active { border-color: var(--evoque-green); background: rgba(34, 211, 122, 0.26); color: #baffdc; box-shadow: 0 0 0.6cqw rgba(34, 211, 122, 0.35); }
 
-.hw-btn.btn-engine.running {
-  background: linear-gradient(145deg, #e0766f 0%, #a5342d 50%, #611d19 100%);
-  border-color: var(--danger-red);
-  box-shadow: 0 0 14px var(--red-glow), inset 0 1px 2px rgba(255, 190, 185, 0.45);
+/* Row 5: Rotary Gear Shifter + P / R / N / D */
+.cs-row-gear { align-items: center; gap: 0.32cqw; }
+.rotary-shifter {
+  flex: 0 0 auto;
+  height: 92%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1.6px solid #9da8b5;
+  background: radial-gradient(circle at 35% 30%, #4b5562, #181c22 70%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85cqw;
+  font-weight: 900;
+  color: #b0bcc9;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s, border-color 0.3s;
+  transform: scale(0.88);
+  opacity: 0.72;
 }
-.hw-btn.btn-engine.running .eng-start { color: #7e8690; text-shadow: none; }
-.hw-btn.btn-engine.running .eng-mid { color: #e2e8ee; }
-.hw-btn.btn-engine.running .eng-stop {
-  color: #ffe3e0;
-  text-shadow: 0 0 8px rgba(255, 59, 48, 0.85);
+.rotary-shifter.risen {
+  transform: scale(1.02);
+  opacity: 1;
+  border-color: #f0f4f8;
+  color: #fff;
+  box-shadow: 0 0 0.8cqw rgba(70, 200, 255, 0.55);
 }
+.gear-pills { flex: 1; height: 100%; display: flex; gap: 0.24cqw; }
+.gear-pill {
+  flex: 1 1 0;
+  min-width: 0;
+  border-radius: 0.46cqw;
+  border: 1.2px solid rgba(255, 255, 255, 0.24);
+  background: #1d232b;
+  color: #b8c4d2;
+  font-size: 0.88cqw;
+  font-weight: 900;
+  cursor: pointer;
+  padding: 0;
+}
+.gear-pill:active { transform: scale(0.92); }
+.gear-pill.active { background: rgba(255, 171, 46, 0.32); border-color: var(--amber); color: var(--amber); box-shadow: 0 0 0.6cqw var(--amber-glow); }
 
-.hw-btn.btn-engine.start-invite {
-  border-color: rgba(34, 211, 122, 0.9);
-  animation: startInvite 2.2s ease-in-out infinite;
-}
-.hw-btn.btn-engine.start-invite .eng-start {
-  color: #dcffec;
-  text-shadow: 0 0 7px rgba(34, 211, 122, 0.8);
-}
-.hw-btn.btn-engine.start-invite .eng-stop { color: #848d97; }
-@keyframes startInvite {
-  0%, 100% { box-shadow: 0 0 6px rgba(34, 211, 122, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.55); }
-  50% { box-shadow: 0 0 18px rgba(34, 211, 122, 0.88), inset 0 1px 2px rgba(200, 255, 225, 0.7); }
-}
-.hw-btn.btn-engine.hint-flash {
-  animation: engineHintFlash 0.45s ease 2 !important;
-  border-color: #ffdd66 !important;
-  color: #fff8d6 !important;
-}
-@keyframes engineHintFlash {
-  0%, 100% { transform: scale(1); box-shadow: 0 0 10px rgba(255, 204, 51, 0.55); }
-  50% { transform: scale(1.1); box-shadow: 0 0 24px rgba(255, 204, 51, 0.98); }
-}
-
-/* Subtle standby state when engine is OFF (controls remain tappable to show reminder) */
+/* Standby dimming when engine is OFF (still tappable to remind kid!) */
 .cockpit-unified.engine-off .gear-pill:not([data-gear="P"]),
 .cockpit-unified.engine-off .terrain-btn,
 .cockpit-unified.engine-off #btn-ac,
@@ -804,326 +1043,143 @@ html, body {
 .cockpit-unified.engine-off #fan-plus,
 .cockpit-unified.engine-off #btn-audio-short,
 .cockpit-unified.engine-off .dial-step,
-.cockpit-unified.engine-off .signal-btn,
+.cockpit-unified.engine-off .wheel-turn-btn,
 .cockpit-unified.engine-off .stalk-btn,
 .cockpit-unified.engine-off #radio-play,
-.cockpit-unified.engine-off #radio-next {
-  opacity: 0.62;
+.cockpit-unified.engine-off #radio-next,
+.cockpit-unified.engine-off .pedal-gas {
+  opacity: 0.6;
   filter: saturate(0.55);
 }
 
-.hw-btn.btn-hazard { color: #ff6961; font-size: 18px; }
-.hw-btn.btn-hazard.blinking { animation: hazardFlash 0.55s steps(1, end) infinite; }
-@keyframes hazardFlash {
-  0%, 49% { background: linear-gradient(180deg, #ff3b30, #a81c14); border-color: #ff9c97; color: #fff; box-shadow: 0 0 14px var(--red-glow); }
-  50%, 100% { background: linear-gradient(180deg, #323944, #161a20); color: #ff6961; }
-}
-
-/* BIG Climate Control Unit */
-.climate-unit {
-  flex: 1.38;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: 0.92fr 2.16fr 0.92fr;
-  gap: 7px;
-  align-items: center;
-  padding: 6px 8px;
-  border-radius: 10px;
-  background: linear-gradient(180deg, #1c212a 0%, #0e1116 100%);
-  border: 1.5px solid rgba(210, 220, 232, 0.25);
-}
-.temp-dial-box { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; height: 100%; }
-.temp-dial {
-  width: 100%;
-  max-width: 82px;
-  height: 40px;
-  border-radius: 999px;
-  border: 1.5px solid rgba(210, 220, 232, 0.48);
-  background: radial-gradient(circle at 50% 35%, #3d4755, #14181f);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 4px;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.65);
-}
-.dial-step {
-  width: 30px;
-  height: 32px;
-  border: none;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.14);
-  color: #f4f8fc;
-  font-size: 19px;
-  font-weight: 800;
-  line-height: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-.dial-step:active { background: rgba(255, 171, 46, 0.48); transform: scale(0.9); }
-.dial-readout { font-size: 11px; color: #c4cfdc; font-weight: 800; font-variant-numeric: tabular-nums; }
-
-.climate-center { display: flex; flex-direction: column; justify-content: center; gap: 6px; height: 100%; }
-.climate-lcd {
-  height: 34px;
-  border-radius: 6px;
-  background: #070b10;
-  border: 1px solid rgba(110, 150, 190, 0.4);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  padding: 0 8px;
-  font-variant-numeric: tabular-nums;
-}
-.lcd-temp { font-size: 13px; font-weight: 800; color: #ffd38c; min-width: 36px; }
-#lcd-temp-r { text-align: right; }
-.lcd-temp.off { color: #3d4854; }
-.lcd-mid { display: flex; align-items: center; gap: 5px; }
-.lcd-badge { font-size: 8px; font-weight: 800; padding: 1.5px 4px; border-radius: 3px; background: rgba(255, 255, 255, 0.08); color: #4d5a68; }
-.lcd-badge.auto-on { background: rgba(255, 171, 46, 0.28); color: var(--amber); }
-.lcd-badge.ac-on { background: rgba(70, 200, 255, 0.24); color: var(--ice-blue); }
-.fan-bars { display: flex; align-items: flex-end; gap: 2.5px; height: 16px; }
-.fan-bar { width: 5px; border-radius: 1px; background: #232d38; transition: background 0.2s, box-shadow 0.2s; }
-.fan-bar:nth-child(1) { height: 5px; }
-.fan-bar:nth-child(2) { height: 7px; }
-.fan-bar:nth-child(3) { height: 9px; }
-.fan-bar:nth-child(4) { height: 11px; }
-.fan-bar:nth-child(5) { height: 12.5px; }
-.fan-bar:nth-child(6) { height: 14px; }
-.fan-bar:nth-child(7) { height: 16px; }
-.fan-bar.lit { background: var(--ice-blue); box-shadow: 0 0 6px var(--ice-blue); }
-
-.climate-btns {
-  display: grid;
-  grid-template-columns: 1fr 1.35fr 1fr 1fr;
-  gap: 5px;
-  flex: 1;
-  min-height: 36px;
-}
-.climate-act-btn { font-size: 11px; border-radius: 8px; }
-.btn-auto {
-  background: linear-gradient(180deg, #3a424e, #191e24);
-  border: 1.5px solid rgba(255, 255, 255, 0.3);
-  color: #f3f7fb;
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  border-radius: 8px;
-  cursor: pointer;
-}
-.btn-auto:active { transform: scale(0.95); }
-.btn-auto.active {
-  background: linear-gradient(180deg, #f39a19, #b26305);
-  border-color: #ffd388;
-  color: #fff;
-  box-shadow: 0 0 12px var(--amber-glow);
-}
-
-/* BIG Lower Console: Rotary Gear + Terrain + Seat Heaters */
-.lower-console {
-  flex: 0.98;
-  min-height: 40px;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 5px;
-  padding: 4px 6px;
-  border-radius: 10px;
-  background: linear-gradient(180deg, #161a20, #0c0e12);
-  border: 1.5px solid rgba(255, 255, 255, 0.16);
-  overflow: hidden;
-}
-.gear-cluster { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
-.rotary-shifter {
-  width: 36px;
-  height: 36px;
-  flex: 0 0 36px;
-  border-radius: 50%;
-  border: 2px solid #9da8b5;
-  background: radial-gradient(circle at 35% 30%, #4b5562, #181c22 70%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 13px;
-  font-weight: 800;
-  color: #b0bcc9;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s, border-color 0.3s;
-  transform: scale(0.88);
-  opacity: 0.72;
-}
-.rotary-shifter.risen {
-  transform: scale(1.03);
-  opacity: 1;
-  border-color: #f0f4f8;
-  color: #fff;
-  box-shadow: 0 0 12px rgba(70, 200, 255, 0.45);
-}
-.gear-pills { display: flex; gap: 4px; }
-.gear-pill {
-  width: 36px;
-  height: 38px;
-  border-radius: 8px;
-  border: 1.5px solid rgba(255, 255, 255, 0.24);
-  background: #1d232b;
-  color: #a9b6c6;
-  font-size: 13px;
-  font-weight: 800;
-  cursor: pointer;
-  padding: 0;
-  transition: transform 0.08s, opacity 0.2s;
-}
-.gear-pill:active { transform: scale(0.93); }
-.gear-pill.active { background: rgba(255, 171, 46, 0.28); border-color: var(--amber); color: var(--amber); }
-
-.terrain-strip { display: flex; gap: 5px; align-items: center; flex: 1; min-width: 0; justify-content: flex-end; }
-.terrain-btn {
-  flex: 1 1 0;
-  min-width: 0;
-  border-radius: 8px;
-  border: 1.5px solid rgba(255, 255, 255, 0.22);
-  background: #1c222a;
-  color: #c2cedb;
-  font-size: 11.5px;
-  font-weight: 800;
-  min-height: 38px;
-  padding: 4px 6px;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: transform 0.08s, opacity 0.2s;
-}
-.terrain-btn:active { transform: scale(0.94); }
-.terrain-btn.active { border-color: var(--evoque-green); background: rgba(34, 211, 122, 0.22); color: #b7ffda; }
-
 /* =========================================================
-   PASSENGER ZONE (Right 26%): BIG Glovebox & Toys
+   G. PASSENGER ZONE: AC Vent Tag + OEM-Contour Glovebox & 5 Toys
    ========================================================= */
-.glovebox-img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  pointer-events: none;
-  transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1), transform 0.32s ease;
-  -webkit-mask-image: linear-gradient(270deg, #000 0%, #000 84%, transparent 100%);
-  mask-image: linear-gradient(270deg, #000 0%, #000 84%, transparent 100%);
-}
-.glovebox-img.open-img { opacity: 0; transform: scale(1.02); }
-.zone-passenger.gb-open .glovebox-img.open-img { opacity: 1; transform: scale(1); }
-.zone-passenger.gb-open .glovebox-img.closed-img { opacity: 0; }
-
 .passenger-vent-tag {
   position: absolute;
-  top: 22%;
-  right: 7%;
+  left: 71.0%;
+  top: 42.6%;
+  transform: translate(-50%, -50%);
   z-index: 11;
-  padding: 3px 9px;
+  padding: 0.3cqh 0.8cqw;
   border-radius: 999px;
-  background: rgba(10, 14, 20, 0.8);
-  border: 1px solid rgba(70, 200, 255, 0.52);
+  background: rgba(10, 14, 20, 0.84);
+  border: 1px solid rgba(70, 200, 255, 0.56);
   color: #a6e5ff;
-  font-size: 10px;
-  font-weight: 700;
+  font-size: 0.78cqw;
+  font-weight: 800;
   opacity: 0;
+  pointer-events: none;
+  white-space: nowrap;
   transition: opacity 0.3s;
 }
 .passenger-vent-tag.on { opacity: 1; }
 
+.lower-glovebox {
+  position: absolute;
+  left: 60.8%;
+  width: 27.6%;
+  top: 61.5%;
+  height: 25.0%;
+  z-index: 12;
+}
 .glovebox-toggle-closed {
   position: absolute;
-  left: 10%;
-  right: 6%;
-  top: 52%;
-  height: 36%;
-  z-index: 12;
+  inset: 0;
   background: transparent;
-  border: none;
+  border: 1.5px dashed rgba(255, 171, 46, 0.25);
+  border-radius: 0.9cqw;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: border-color 0.2s, background 0.2s;
 }
+.glovebox-toggle-closed:active { background: rgba(255, 171, 46, 0.08); border-color: rgba(255, 171, 46, 0.6); }
 .gb-pill-hint {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 10px 14px;
+  padding: 0.8cqh 1.2cqw;
   border-radius: 999px;
   background: rgba(12, 16, 22, 0.88);
-  border: 1.5px solid rgba(255, 171, 46, 0.72);
+  border: 1.4px solid rgba(255, 171, 46, 0.76);
   color: #ffe3b0;
-  font-size: 12.5px;
+  font-size: 0.9cqw;
   font-weight: 800;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 0.4cqw 1.2cqw rgba(0, 0, 0, 0.68);
   animation: gentlePulse 2.4s ease-in-out infinite;
 }
 @keyframes gentlePulse {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.05); }
 }
-.zone-passenger.gb-open .glovebox-toggle-closed { display: none; }
+.lower-glovebox.gb-open .glovebox-toggle-closed { display: none; }
 
-.glovebox-items {
+.glovebox-open-panel {
   position: absolute;
-  left: 10%;
-  right: 6%;
-  top: 56%;
-  height: 24%;
-  z-index: 14;
+  inset: 0;
+  border-radius: 0.9cqw;
+  background: radial-gradient(ellipse at 50% 0%, #3d3325 0%, #1c1814 55%, #0e0c0a 100%);
+  border: 1.5px solid rgba(255, 198, 120, 0.52);
+  box-shadow: inset 0 0 1.8cqw rgba(0, 0, 0, 0.9), 0 0.6cqw 1.8cqw rgba(0, 0, 0, 0.85);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.8cqh 0.8cqw 0.7cqh;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(6px) scale(0.95);
+  transition: opacity 0.25s, transform 0.25s;
+}
+.lower-glovebox.gb-open .glovebox-open-panel { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); }
+.glovebox-led {
+  width: 56%;
+  height: 0.4cqh;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(255, 224, 150, 0.9), transparent);
+  box-shadow: 0 0 1.0cqw rgba(255, 210, 120, 0.65);
+}
+.glovebox-items {
+  width: 100%;
+  flex: 1;
   display: flex;
   align-items: center;
   justify-content: space-around;
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(8px) scale(0.92);
-  transition: opacity 0.28s 0.1s, transform 0.28s 0.1s;
+  gap: 0.4cqw;
 }
-.zone-passenger.gb-open .glovebox-items { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); }
 .gb-item {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  border: 1.5px solid rgba(255, 225, 165, 0.52);
-  background: rgba(20, 22, 26, 0.84);
-  font-size: 21px;
+  width: 3.4cqw;
+  aspect-ratio: 1;
+  border-radius: 0.75cqw;
+  border: 1.4px solid rgba(255, 225, 165, 0.56);
+  background: rgba(20, 22, 26, 0.88);
+  font-size: 1.75cqw;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.68);
-  transition: transform 0.15s, border-color 0.2s, background 0.2s;
+  padding: 0;
+  box-shadow: 0 0.3cqw 0.9cqw rgba(0, 0, 0, 0.68);
+  transition: transform 0.14s, border-color 0.2s, background 0.2s;
 }
 .gb-item:active { transform: scale(0.86) rotate(-8deg); }
-.gb-item.active { background: rgba(255, 171, 46, 0.36); border-color: var(--amber); box-shadow: 0 0 12px var(--amber-glow); }
+.gb-item.active { background: rgba(255, 171, 46, 0.36); border-color: var(--amber); box-shadow: 0 0 0.9cqw var(--amber-glow); }
 
 .glovebox-close-btn {
-  position: absolute;
-  left: 18%;
-  right: 18%;
-  bottom: 5%;
-  z-index: 15;
-  padding: 9px 14px;
+  padding: 0.45cqh 1.4cqw;
   border-radius: 999px;
-  border: 1.5px solid rgba(255, 255, 255, 0.36);
+  border: 1.2px solid rgba(255, 255, 255, 0.38);
   background: rgba(14, 17, 22, 0.92);
   color: #f0f4f8;
-  font-size: 12px;
+  font-size: 0.78cqw;
   font-weight: 800;
   cursor: pointer;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.22s;
 }
-.zone-passenger.gb-open .glovebox-close-btn { opacity: 1; pointer-events: auto; }
 
 .floating-tissue {
   position: absolute;
   left: 50%;
-  top: 52%;
-  font-size: 32px;
+  top: 40%;
+  font-size: 2.8cqw;
   pointer-events: none;
   z-index: 20;
   opacity: 0;
@@ -1134,107 +1190,4 @@ html, body {
   0% { opacity: 0; transform: translate(-50%, 10px) scale(0.5); }
   30% { opacity: 1; transform: translate(-50%, -26px) scale(1.1) rotate(-8deg); }
   100% { opacity: 0; transform: translate(-45%, -68px) scale(0.95) rotate(12deg); }
-}
-
-/* iPhone Safari landscape (~844x390 / 932x430) — Keep 1/3 : 2/3 & BIG tap targets! */
-@media (max-height: 460px) {
-  .windshield-zone { flex: 0 0 33%; }
-  .dash-cowl { flex: 0 0 4px; }
-  .zone-driver { flex: 0 0 28%; }
-  .zone-center { flex: 0 0 47%; padding: 4px 6px 5px; }
-  .zone-passenger { flex: 0 0 25%; }
-
-  .hud-brand { font-size: 8.5px; padding: 2px 8px; }
-  .driver-cluster { top: 2%; left: 7%; width: 86%; height: 29.5%; padding: 2px 7px; }
-  .gauge-slot { width: 39%; height: 100%; max-width: 58px; }
-  .gauge { width: auto; height: 92%; max-width: 52px; aspect-ratio: 1; }
-  .steering-wrap { width: 64%; bottom: -16%; left: 45%; }
-  .signal-btn {
-    top: calc(100% + 4px);
-    width: clamp(46px, 6.2vw, 54px);
-    height: clamp(26px, 8.8vh, 34px);
-    font-size: clamp(13px, 4vh, 16px);
-    border-radius: 9px;
-  }
-  .signal-corner-l { left: 1px; }
-  .signal-corner-r { right: 1px; }
-  .stalk-assembly {
-    width: clamp(68px, 9vw, 76px);
-    bottom: 2%;
-    right: 2%;
-    padding: 3px 3px 4px;
-    gap: 2px;
-    border-radius: 11px;
-  }
-  .stalk-btn {
-    min-height: 0;
-    height: clamp(22px, 7.2vh, 29px);
-    font-size: clamp(9px, 2.8vh, 10.5px);
-    border-radius: 7px;
-  }
-  .stalk-lever-visual { height: clamp(8px, 3vh, 13px); }
-  .stalk-arm { width: 44px; height: 8px; }
-  .stalk-status { font-size: clamp(7px, 2.1vh, 8px); line-height: 1.05; }
-  .rr-wordmark { font-size: 6px; }
-
-  .console-inner { gap: 4px; padding: 0; }
-  .incontrol-screen { flex: 0 0 36%; min-height: 70px; }
-  .home-tile .big { font-size: 11.5px; }
-  .home-tile .sm { font-size: 7.5px; }
-  .screen-tabs { height: 20px; }
-  .screen-tab { font-size: 9px; }
-
-  .button-strip { flex: 1.05; gap: 3px; min-height: 36px; }
-  .hw-btn { font-size: 8.5px; border-radius: 6px; }
-  .hw-btn.btn-engine { padding: 3px; }
-  .eng-cap { padding: 1px 2px; line-height: 1.0; }
-  .eng-start, .eng-stop { font-size: 7.5px; }
-  .eng-mid { font-size: 5.5px; margin: 0.5px 0; }
-  .hw-btn.btn-hazard { font-size: 14px; }
-
-  .climate-unit { gap: 4px; padding: 3px 5px; grid-template-columns: 0.86fr 2.28fr 0.86fr; }
-  .temp-dial { height: 30px; max-width: 64px; padding: 0 3px; }
-  .dial-step { width: 24px; height: 24px; font-size: 15px; }
-  .dial-readout { font-size: 9px; }
-  .climate-center { gap: 4px; }
-  .climate-lcd { height: 25px; padding: 0 6px; }
-  .lcd-temp { font-size: 11.5px; min-width: 34px; }
-  .lcd-badge { font-size: 7.5px; }
-  .fan-bars { height: 12px; gap: 2px; }
-  .fan-bar { width: 4px; }
-  .climate-btns { gap: 3px; min-height: 28px; }
-  .climate-act-btn { font-size: 9px; }
-  .btn-auto { font-size: 10.5px; }
-
-  .lower-console { gap: 5px; padding: 3px 5px; min-height: 32px; }
-  .rotary-shifter { width: 30px; height: 30px; font-size: 11px; }
-  .gear-pill { width: 28px; height: 28px; font-size: 11px; }
-  .gear-pills { gap: 3px; }
-  .terrain-strip { gap: 3px; }
-  .terrain-btn { min-height: 28px; font-size: 9.5px; padding: 3px 5px; }
-
-  .gb-pill-hint { padding: 7px 11px; font-size: 10.5px; }
-  .gb-item { width: 30px; height: 30px; font-size: 16px; border-radius: 8px; }
-  .glovebox-close-btn { padding: 6px 10px; font-size: 10px; }
-}
-
-/* Narrow tablet/phone width safeguard (e.g., 844px wide) so right buttons never clip */
-@media (max-width: 900px) {
-  .terrain-btn { padding: 3px 4px; font-size: 9px; }
-  .gear-pill { width: 26px; }
-}
-
-/* Ultra-short Safari landscape bar safeguard (e.g., 844x320) */
-@media (max-height: 350px) {
-  .climate-unit { padding: 2px 5px; gap: 3px; }
-  .temp-dial-box { gap: 2px; }
-  .temp-dial { height: 24px; }
-  .dial-step { width: 20px; height: 20px; font-size: 13px; }
-  .dial-readout { font-size: 8px; line-height: 1; }
-  .climate-center { gap: 2px; }
-  .climate-lcd { height: 20px; }
-  .climate-btns { min-height: 22px; }
-  .incontrol-screen { flex: 0 0 34%; min-height: 60px; }
-  .button-strip { min-height: 32px; }
-  .lower-console { min-height: 28px; }
 }

@@ -1,15 +1,13 @@
-const CACHE_NAME = 'evoque-cockpit-v13';
+const CACHE_NAME = 'evoque-cockpit-v14';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './app.js',
   './manifest.json',
-  './assets/windshield.jpg',
-  './assets/left_driver.jpg',
-  './assets/right_closed.jpg',
-  './assets/right_open.jpg',
-  './assets/center_dash.jpg',
+  './assets/dashboard_evoque_nowheel.png',
+  './assets/hood_overlay.png',
+  './assets/steering_wheel.png',
   './icons/icon-180.png',
   './icons/icon-192.png',
   './icons/icon-512.png'
