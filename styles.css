@@ -183,9 +183,9 @@ html, body {
 }
 .windshield-img {
   position: absolute;
-  left: 10%;
-  right: 10%;
-  width: 80%;
+  left: 17%;
+  right: 17%;
+  width: 66%;
   height: auto;
   bottom: 9.1%;
   z-index: 2;
@@ -302,13 +302,17 @@ html, body {
    ========================================================= */
 .cluster-overlay {
   position: absolute;
-  left: 20.6%;
-  top: 34.0%;
-  width: 17.6%;
-  height: 14.5%;
+  left: 17.7%;
+  top: 34.4%;
+  width: 17.2%;
+  height: 14.0%;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  padding: 0 0.25cqw;
+  border-radius: 3.5cqw;
+  background: radial-gradient(ellipse at center, rgba(6, 9, 13, 0.96) 66%, rgba(6, 9, 13, 0.85) 88%, rgba(6, 9, 13, 0.45) 100%);
+  box-shadow: inset 0 0 1cqw rgba(0, 0, 0, 0.95);
   z-index: 5;
   pointer-events: none;
 }
@@ -317,6 +321,13 @@ html, body {
   width: 39%;
   aspect-ratio: 1;
   border-radius: 50%;
+}
+.dial-face-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 .dial-needle {
   position: absolute;
@@ -566,12 +577,12 @@ html, body {
 
 .hw-btn.btn-engine.start-spot {
   position: absolute;
-  left: 40.3%;
-  top: 41.8%;
+  left: 40.5%;
+  top: 42.0%;
   width: 4.35%;
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
-  z-index: 14;
+  z-index: 5;
   border-radius: 50%;
   padding: 0.22cqw;
   background: linear-gradient(145deg, #d7dde5 0%, #8f98a2 48%, #5e6670 100%);

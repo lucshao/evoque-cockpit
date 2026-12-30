@@ -9,10 +9,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Evoque 駕艙" />
-  <link rel="manifest" href="./manifest.json?v=16" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=16" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png?v=16" />
-  <link rel="stylesheet" href="./styles.css?v=16" />
+  <link rel="manifest" href="./manifest.json?v=17" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=17" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png?v=17" />
+  <link rel="stylesheet" href="./styles.css?v=17" />
 </head>
 <body>
   <!-- Portrait phone prompt -->
@@ -105,9 +105,22 @@
              LAYER 3: INTERACTIVE CONTROLS PIXEL-LOCKED TO PHOTO
              ================================================= -->
 
-        <!-- A. Dual Circular Instrument Cluster Live Overlays (Left KM/H + Right RPM + Center LCD) -->
+        <!-- A. Dual Circular Instrument Cluster Live Overlays (Centered directly behind steering wheel!) -->
         <div class="cluster-overlay" aria-label="雙圓儀表板動態顯示">
           <div class="dial-overlay dial-spd">
+            <svg class="dial-face-svg" viewBox="0 0 100 100" aria-hidden="true">
+              <circle cx="50" cy="50" r="47" fill="url(#dialGrad)" stroke="#d2dbe5" stroke-width="3.2" />
+              <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1" stroke-dasharray="2 6.8" />
+              <path d="M 18 68 A 37 37 0 1 1 82 68" fill="none" stroke="rgba(240,248,255,0.45)" stroke-width="1.6" stroke-linecap="round" />
+              <text x="50" y="76" text-anchor="middle" fill="#a8b8cb" font-size="11" font-weight="700" font-family="system-ui, sans-serif">KM/H</text>
+              <defs>
+                <radialGradient id="dialGrad" cx="50%" cy="38%" r="62%">
+                  <stop offset="0%" stop-color="#1d2632" />
+                  <stop offset="72%" stop-color="#0a0e14" />
+                  <stop offset="100%" stop-color="#05070a" />
+                </radialGradient>
+              </defs>
+            </svg>
             <div class="dial-needle" id="needle-spd"></div>
             <div class="dial-hub"></div>
           </div>
@@ -123,6 +136,13 @@
             </div>
           </div>
           <div class="dial-overlay dial-rpm">
+            <svg class="dial-face-svg" viewBox="0 0 100 100" aria-hidden="true">
+              <circle cx="50" cy="50" r="47" fill="url(#dialGrad)" stroke="#d2dbe5" stroke-width="3.2" />
+              <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1" stroke-dasharray="2 6.8" />
+              <path d="M 18 68 A 37 37 0 1 1 82 68" fill="none" stroke="rgba(240,248,255,0.45)" stroke-width="1.6" stroke-linecap="round" />
+              <path d="M 74 28 A 37 37 0 0 1 82 68" fill="none" stroke="#ff453a" stroke-width="3.2" stroke-linecap="round" />
+              <text x="50" y="76" text-anchor="middle" fill="#a8b8cb" font-size="11" font-weight="700" font-family="system-ui, sans-serif">RPM</text>
+            </svg>
             <div class="dial-needle" id="needle-rpm"></div>
             <div class="dial-hub"></div>
           </div>
