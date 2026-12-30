@@ -1823,19 +1823,7 @@
 
     document.getElementById('btn-auto').classList.toggle('active', on && state.autoMode);
     document.getElementById('btn-ac').classList.toggle('on-blue', on && state.acOn);
-    document.getElementById('btn-recirc').classList.toggle('on-amber', state.engineOn && state.recirc);
     document.getElementById('btn-rain').classList.toggle('on-blue', state.rainOn);
-
-    const vol = VOL_LEVELS[state.volumeIndex];
-    const volBtn = document.getElementById('btn-volume');
-    if (volBtn) {
-      volBtn.classList.toggle('muted', state.muted || state.volumeIndex === 0);
-      volBtn.classList.toggle('high', !state.muted && state.volumeIndex === VOL_LEVELS.length - 1);
-      const vi = document.getElementById('vol-icon');
-      const vl = document.getElementById('vol-lvl');
-      if (vi) vi.textContent = vol.icon;
-      if (vl) vl.textContent = vol.label;
-    }
 
     document.querySelectorAll('#fan-bars .fan-bar').forEach((b, idx) => b.classList.toggle('lit', on && idx < state.fanLevel));
     const coolFlow = on && state.fanLevel > 0;
@@ -1843,13 +1831,6 @@
     document.getElementById('passenger-vent-tag').classList.toggle('on', coolFlow);
     document.getElementById('passenger-vent-tag').textContent = `❄ ${state.passengerTemp}°C · ${state.fanLevel}格`;
     updateFanAudio();
-
-    const mood = MOOD_PRESETS[state.moodIndex];
-    const moodBtn = document.getElementById('btn-mood');
-    moodBtn.classList.toggle('active', state.moodAuto || mood.id !== 'off');
-    moodBtn.classList.toggle('mood-auto', state.engineOn && state.moodAuto);
-    moodBtn.querySelector('span').textContent = state.moodAuto ? '🌈' : (mood.id === 'off' ? '💡關' : '💡');
-    syncMoodAutoTimer();
 
     document.getElementById('scr-terrain-badge').textContent = TERRAIN_INFO[state.terrain].label;
 
@@ -1868,7 +1849,7 @@
     document.getElementById('offroad-mode').textContent = TERRAIN_INFO[state.terrain].label;
     document.getElementById('offroad-tilt').textContent = TERRAIN_INFO[state.terrain].tilt;
 
-    document.querySelectorAll('.screen-tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === state.screenTab));
+    document.querySelectorAll('.screen-tab[data-tab]').forEach((t) => t.classList.toggle('active', t.dataset.tab === state.screenTab));
     document.querySelectorAll('.screen-pane').forEach((p) => p.classList.toggle('active', p.id === `pane-${state.screenTab}`));
     if (state.screenTab === 'camera') requestAnimationFrame(resizeCanvas);
 
@@ -1998,55 +1979,12 @@
       render();
     });
 
-    document.getElementById('btn-recirc').addEventListener('click', () => {
-      if (!requireEngine('切換循環')) return;
-      state.recirc = !state.recirc;
-      playClick(state.recirc ? 820 : 480, 0.05, 0.16);
-      showToast(state.recirc ? '車內循環開啟' : '車外空氣循環');
-      render();
-    });
-
-    const volBtnEl = document.getElementById('btn-volume');
-    if (volBtnEl) {
-      volBtnEl.addEventListener('click', () => {
-        state.volumeIndex = (state.volumeIndex + 1) % VOL_LEVELS.length;
-        const vol = VOL_LEVELS[state.volumeIndex];
-        state.muted = state.volumeIndex === 0;
-        const ctx = ensureAudio();
-        if (ctx && masterOut) {
-          masterOut.gain.setTargetAtTime(vol.gain, ctx.currentTime, 0.03);
-        }
-        if (state.muted) stopHtmlSfx();
-        else playClick(580 + state.volumeIndex * 180, 0.055, 0.2);
-        showToast(vol.toast);
-        render();
-      });
-    }
-
     document.getElementById('btn-rain').addEventListener('click', () => {
       state.rainOn = !state.rainOn;
       playClick(680, 0.06, 0.18);
       showToast(state.rainOn ? '🌧 開始下雨了！發動後可按左邊雨刷' : '☀ 天氣放晴囉');
       render();
     });
-
-    document.getElementById('btn-audio-short').addEventListener('click', () => {
-      if (!requireEngine('開啟音響')) return;
-      state.screenTab = 'radio'; state.radioPlaying = !state.radioPlaying; syncRadioTimer();
-      playClick(state.radioPlaying ? 960 : 480, 0.05, 0.16);
-      showToast(state.radioPlaying ? '🎵 音響播放中' : '音響已停止');
-      render();
-    });
-
-    const moodBtnEl = document.getElementById('btn-mood');
-    let moodHoldTimer = null, moodLongTriggered = false;
-    const clearMoodHold = () => { if (moodHoldTimer) { clearTimeout(moodHoldTimer); moodHoldTimer = null; } };
-    moodBtnEl.addEventListener('pointerdown', () => {
-      clearMoodHold(); moodLongTriggered = false;
-      moodHoldTimer = setTimeout(() => { moodHoldTimer = null; moodLongTriggered = true; toggleMoodAuto(); }, 480);
-    });
-    ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => moodBtnEl.addEventListener(ev, clearMoodHold));
-    moodBtnEl.addEventListener('click', () => { if (moodLongTriggered) { moodLongTriggered = false; return; } cycleMoodLight(); });
 
     [['temp-l-minus','driverTemp',-1],['temp-l-plus','driverTemp',1],['temp-r-minus','passengerTemp',-1],['temp-r-plus','passengerTemp',1]].forEach(([id, key, d]) => {
       document.getElementById(id).addEventListener('click', () => {
@@ -2116,7 +2054,7 @@
       });
     }
 
-    document.querySelectorAll('.screen-tab').forEach((tab) => {
+    document.querySelectorAll('.screen-tab[data-tab]').forEach((tab) => {
       tab.addEventListener('click', () => { state.screenTab = tab.dataset.tab; playClick(1080, 0.04, 0.18); render(); });
     });
     document.getElementById('radio-play').addEventListener('click', () => {
