@@ -1210,7 +1210,7 @@
   /* ---- Core True-3D Perspective Road Renderer (Shared by Front Windshield & Rear Camera!) ---- */
   function render3DRoadScene(ctx, W, H, opts) {
     const isRear = !!opts.isRear;
-    const baseHorizonY = H * (isRear ? 0.34 : 0.235);
+    const baseHorizonY = H * (isRear ? 0.34 : 0.435);
     const dir = isRear ? -1 : 1;
     const timeSec = performance.now() * 0.001;
     const rb = rainBlend;
