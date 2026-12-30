@@ -5,17 +5,6 @@
      STATE — 2017 Range Rover Evoque LHD (Firenze Red) v15
      Aligned with MINI Clubman v13 principles + real OEM console dials
      ========================================================= */
-  const MOOD_PRESETS = [
-    { id: 'amber',  label: '暖橘' },
-    { id: 'blue',   label: '冰藍' },
-    { id: 'green',  label: '翠綠' },
-    { id: 'red',    label: '緋紅' },
-    { id: 'purple', label: '魅紫' },
-    { id: 'pink',   label: '櫻粉' },
-    { id: 'cyan',   label: '極光' },
-    { id: 'gold',   label: '曜金' },
-    { id: 'off',    label: '關閉' }
-  ];
 
   const VOL_LEVELS = [
     { label: '靜', icon: '🔇', gain: 0.0,  toast: '🔇 音量：靜音' },
@@ -34,8 +23,6 @@
     engineOn: false,
     gear: 'P',
     terrain: 'normal',
-    moodIndex: 0,
-    moodAuto: false,
     acOn: false,
     climatePower: false,
     autoMode: false,
@@ -93,7 +80,6 @@
   let blinkerTimer = null;
   let blinkerPhase = false;
   let parkBeepTimer = null;
-  let moodAutoTimer = null;
 
   function setAudioSessionType(type) {
     try {
@@ -191,7 +177,6 @@
     stopEngineHumNow();
     if (blinkerTimer) { clearInterval(blinkerTimer); blinkerTimer = null; }
     if (parkBeepTimer) { clearInterval(parkBeepTimer); parkBeepTimer = null; }
-    if (moodAutoTimer) { clearInterval(moodAutoTimer); moodAutoTimer = null; }
     stopHtmlSfx();
     if (audioCtx && audioCtx.state === 'running') {
       try { audioCtx.suspend().catch(() => {}); } catch (_) {}
@@ -211,7 +196,6 @@
     syncRadioTimer();
     syncReverseBeep();
     updateEngineHumAudio();
-    syncMoodAutoTimer();
   }
 
   document.addEventListener('visibilitychange', () => {
@@ -535,22 +519,6 @@
     engineHumGain.gain.setTargetAtTime(gain, ctx.currentTime, 0.12);
   }
 
-  function syncMoodAutoTimer() {
-    const active = state.engineOn && state.moodAuto && !isPageHidden && !document.hidden;
-    if (active && !moodAutoTimer) {
-      moodAutoTimer = setInterval(() => {
-        if (!state.engineOn || !state.moodAuto || isPageHidden || document.hidden) return;
-        state.moodIndex = (state.moodIndex + 1) % (MOOD_PRESETS.length - 1); // cycle 8 colors
-        const cockpit = document.getElementById('cockpit-root');
-        if (cockpit) {
-          MOOD_PRESETS.forEach((m) => cockpit.classList.remove(`mood-${m.id}`));
-          cockpit.classList.add(`mood-${MOOD_PRESETS[state.moodIndex].id}`);
-        }
-      }, 1500);
-    } else if (!active && moodAutoTimer) {
-      clearInterval(moodAutoTimer); moodAutoTimer = null;
-    }
-  }
 
   function syncBlinkerTimer() {
     const needBlink = (state.hazardOn || (state.engineOn && state.signal !== null)) && !isPageHidden && !document.hidden;
@@ -1795,9 +1763,6 @@
     const cockpit = document.getElementById('cockpit-root');
     if (cockpit) {
       cockpit.classList.toggle('engine-off', !state.engineOn);
-      MOOD_PRESETS.forEach((m) => cockpit.classList.remove(`mood-${m.id}`));
-      cockpit.classList.add(`mood-${MOOD_PRESETS[state.moodIndex].id}`);
-      if (state.moodAuto) cockpit.classList.remove('mood-off');
     }
 
     document.getElementById('hud-engine-dot').classList.toggle('on', state.engineOn);
@@ -1875,22 +1840,6 @@
     return false;
   }
 
-  function cycleMoodLight() {
-    if (!requireEngine('切換氣氛燈')) return;
-    state.moodAuto = false;
-    state.moodIndex = (state.moodIndex + 1) % MOOD_PRESETS.length;
-    playClick(980, 0.045, 0.16);
-    showToast(`💡 氣氛燈：${MOOD_PRESETS[state.moodIndex].label}（長按多彩變換）`);
-    render();
-  }
-  function toggleMoodAuto() {
-    if (!requireEngine('啟動多彩氣氛燈')) return;
-    state.moodAuto = !state.moodAuto;
-    if (state.moodAuto && state.moodIndex === MOOD_PRESETS.length - 1) state.moodIndex = 0;
-    playChime(state.moodAuto ? [587.3, 880, 1174.66] : [523.25, 392.0], 0.15);
-    showToast(state.moodAuto ? '🌈 氣氛燈：多彩自動變換開啟！' : '氣氛燈：固定單色');
-    render();
-  }
 
   function triggerWasherUp() {
     if (!requireEngine('噴水清潔')) return;
@@ -1933,7 +1882,7 @@
         state.signal = null; state.wiperMode = 0; state.autoWipeCount = 0; state.washerActive = false;
         sprayFrames = 0; sprayParticles = []; wiperPauseFrames = 0;
         if (wiperAngle > 0.001) wiperDir = -1;
-        state.radioPlaying = false; state.moodAuto = false; state.gasPressed = false; state.brakeStopped = false;
+        state.radioPlaying = false; state.gasPressed = false; state.brakeStopped = false;
         state.steerAngle = 0;
         stopFanNodeNow(); stopRadioNow(); stopSprayNow(); stopEngineHumNow();
         playClick(300, 0.16, 0.24);

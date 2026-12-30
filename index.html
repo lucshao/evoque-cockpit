@@ -9,10 +9,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Evoque 駕艙" />
-  <link rel="manifest" href="./manifest.json?v=18" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=18" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png?v=18" />
-  <link rel="stylesheet" href="./styles.css?v=18" />
+  <link rel="manifest" href="./manifest.json?v=19" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=19" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png?v=19" />
+  <link rel="stylesheet" href="./styles.css?v=19" />
 </head>
 <body>
   <!-- Portrait phone prompt -->
@@ -41,11 +41,9 @@
          - Real 60fps 3D Coastal Highway + Transparent Firenze Red Hood Overlay
          - Real Rotating 3-Spoke RANGE ROVER Steering Wheel + Spoke Turn Buttons
          - Interactive Brake & Gas Pedals strictly below steering wheel rim
-         - Ambient Fiber-Optic LED Strips + Auto-Rainbow Mood Light
-         - Retains ALL Evoque-specific features (Dual-zone A/C, Defrost, Recirc,
-           Terrain Response, Rotary Shifter, Glovebox + 5 Toys)
+         - Clean OEM cockpit with dual-zone climate, rotary shifter & glovebox + 5 toys
          ===================================================== -->
-    <section class="cockpit-unified mood-amber engine-off" id="cockpit-root" aria-label="2017 紅色 Range Rover Evoque 左駕實拍駕艙模擬器">
+    <section class="cockpit-unified engine-off" id="cockpit-root" aria-label="2017 紅色 Range Rover Evoque 左駕實拍駕艙模擬器">
       <div class="cockpit-stage" id="cockpit-stage">
 
         <!-- LAYER 1: Live 60FPS 3D Coastal Highway Canvas + Real Transparent Firenze Red Hood Overlay -->
@@ -61,45 +59,6 @@
 
         <!-- LAYER 2: Real 2017 Range Rover Evoque LHD Dashboard Photo (Wheel-Free Backdrop) -->
         <img class="dashboard-photo" src="./assets/dashboard_evoque_nowheel.png" alt="2017 Range Rover Evoque 左駕實拍儀表板" draggable="false" />
-
-        <!-- LAYER 2.5: Fiber-Optic Ambient Mood LED Light Strips (NO top windshield bar!) -->
-        <svg class="ambient-led-svg" viewBox="0 0 1344 682" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <defs>
-            <filter id="ledHalo" x="-15%" y="-15%" width="130%" height="130%">
-              <feGaussianBlur stdDeviation="5.5" result="blur" />
-            </filter>
-            <filter id="ledCoreGlow" x="-10%" y="-10%" width="120%" height="120%">
-              <feGaussianBlur stdDeviation="1.6" result="b" />
-              <feMerge>
-                <feMergeNode in="b" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-            <!-- Keep steering column dual gauges clear of the cowl LED wash -->
-            <mask id="evoqueCowlMask">
-              <rect width="1344" height="682" fill="white" />
-              <rect x="260" y="218" width="248" height="106" rx="34" fill="black" />
-            </mask>
-            <g id="ambient-strip-paths">
-              <!-- 1. Windshield Left A-Pillar + Lower Cowl + Right A-Pillar ONLY (no top bar!) -->
-              <path mask="url(#evoqueCowlMask)" d="M 88 2 L 154 114 Q 186 178 214 203 Q 238 216 286 208 Q 480 198 672 197 Q 860 198 1066 212 Q 1114 214 1138 196 Q 1164 166 1192 112 L 1256 2" />
-              <!-- 2. Passenger Brushed-Aluminum Horizontal Trim Strip -->
-              <path d="M 792 272 L 1094 272 Q 1128 272 1152 280" />
-              <path d="M 792 313 L 1094 313 Q 1128 313 1156 320" />
-              <!-- 3. Driver Lower Dash Contour (left of steering wheel) -->
-              <path d="M 136 318 Q 188 316 248 318" />
-              <!-- 4. Left & Right Door Ambient Accent Curves -->
-              <path d="M 28 396 Q 112 426 116 510 Q 112 580 74 670" />
-              <path d="M 1316 396 Q 1232 426 1228 510 Q 1232 580 1270 670" />
-            </g>
-          </defs>
-          <use href="#ambient-strip-paths" class="led-halo" filter="url(#ledHalo)" />
-          <use href="#ambient-strip-paths" class="led-core" filter="url(#ledCoreGlow)" />
-          <use href="#ambient-strip-paths" class="led-filament" />
-        </svg>
-
-        <!-- Subtle Ambient Mood Glow across Cabin -->
-        <div class="mood-ambient-glow" aria-hidden="true"></div>
 
         <!-- =================================================
              LAYER 3: INTERACTIVE CONTROLS PIXEL-LOCKED TO PHOTO
