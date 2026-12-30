@@ -166,7 +166,7 @@ html, body {
   top: 0;
   left: 0;
   width: 100%;
-  height: 42%;
+  height: 47%;
   z-index: 1;
   overflow: hidden;
   background: #1a2430;
@@ -177,7 +177,7 @@ html, body {
   right: 17%;
   width: 66%;
   height: auto;
-  bottom: 3.5%;
+  bottom: 3.8%;
   z-index: 2;
   pointer-events: none;
   transition: transform 0.14s ease-out;
@@ -236,10 +236,10 @@ html, body {
    ========================================================= */
 .cluster-overlay {
   position: absolute;
-  left: 17.7%;
-  top: 42.4%;
-  width: 17.2%;
-  height: 13.2%;
+  left: 18.3%;
+  top: 47.0%;
+  width: 16.0%;
+  height: 12.2%;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -316,8 +316,8 @@ html, body {
 .wheel-interactive-zone {
   position: absolute;
   left: 26.3%;
-  top: 60.2%;
-  width: 25.8%;
+  top: 63.4%;
+  width: 23.8%;
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
   border-radius: 50%;
@@ -402,7 +402,7 @@ html, body {
    ========================================================= */
 .foot-pedal {
   position: absolute;
-  bottom: 1.4%;
+  bottom: 1.2%;
   z-index: 15;
   display: flex;
   flex-direction: column;
@@ -422,14 +422,14 @@ html, body {
 }
 .pedal-brake {
   left: 29.8%;
-  width: 5.0%;
-  height: 10.4%;
+  width: 4.9%;
+  height: 9.8%;
   border: 1.4px solid rgba(255, 92, 84, 0.82);
 }
 .pedal-gas {
   left: 35.4%;
-  width: 4.5%;
-  height: 12.2%;
+  width: 4.4%;
+  height: 11.4%;
   border: 1.4px solid rgba(58, 224, 134, 0.82);
 }
 .pedal-ribs {
@@ -512,8 +512,8 @@ html, body {
 .hw-btn.btn-engine.start-spot {
   position: absolute;
   left: 40.5%;
-  top: 49.5%;
-  width: 4.05%;
+  top: 53.6%;
+  width: 3.9%;
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
   z-index: 5;
@@ -572,8 +572,8 @@ html, body {
   position: absolute;
   left: 6.9%;
   width: 5.1%;
-  top: 53.9%;
-  bottom: 14.4%;
+  top: 57.6%;
+  bottom: 13.3%;
   z-index: 14;
   display: flex;
   flex-direction: column;
@@ -639,9 +639,9 @@ html, body {
 .btn-hazard.hazard-top-spot {
   position: absolute;
   left: 50.0%;
-  top: 50.1%;
+  top: 54.1%;
   width: 4.0%;
-  height: 4.7%;
+  height: 4.4%;
   transform: translate(-50%, -50%);
   z-index: 15;
   border-radius: 0.55cqw;
@@ -669,9 +669,9 @@ html, body {
 .evoque-screen {
   position: absolute;
   left: 41.2%;
-  top: 54.1%;
+  top: 57.8%;
   width: 17.6%;
-  height: 13.6%;
+  height: 12.5%;
   z-index: 10;
   border-radius: 0.65cqw;
   overflow: hidden;
@@ -819,8 +819,8 @@ html, body {
 /* 1. Enlarged Left & Right Temperature ± Pairs (freed top row directly above each temp dial) */
 .oem-temp-steps-top {
   position: absolute;
-  top: 68.4%;
-  height: 4.3%;
+  top: 71.0%;
+  height: 3.9%;
   width: 6.2%;
   display: flex;
   align-items: stretch;
@@ -851,8 +851,8 @@ html, body {
 /* 2 & 4. Flanking Rotary Temperature Dials (OEM spots: x=44.9% & x=55.3%, y=72.5%) */
 .oem-temp-dial {
   position: absolute;
-  top: 76.1%;
-  width: 3.1%;
+  top: 78.0%;
+  width: 2.95%;
   transform: translate(-50%, -50%);
   display: flex;
   flex-direction: column;
@@ -882,8 +882,8 @@ html, body {
 .oem-center-dial {
   position: absolute;
   left: 50.0%;
-  top: 76.4%;
-  width: 3.3%;
+  top: 78.5%;
+  width: 3.15%;
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
   border-radius: 50%;
@@ -927,9 +927,9 @@ html, body {
 .oem-fan-strip {
   position: absolute;
   left: 43.2%;
-  top: 80.6%;
+  top: 82.2%;
   width: 13.6%;
-  height: 4.8%;
+  height: 4.4%;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -974,8 +974,8 @@ html, body {
 .rotary-shifter.oem-shifter-spot {
   position: absolute;
   left: 50.0%;
-  top: 90.2%;
-  width: 4.1%;
+  top: 91.2%;
+  width: 3.9%;
   aspect-ratio: 1;
   transform: translate(-50%, -50%) scale(0.92);
   border-radius: 50%;
@@ -1003,9 +1003,9 @@ html, body {
 .gear-pills.oem-gear-row {
   position: absolute;
   left: 43.2%;
-  top: 94.6%;
+  top: 95.0%;
   width: 13.6%;
-  height: 4.0%;
+  height: 3.8%;
   display: flex;
   gap: 0.24cqw;
   pointer-events: auto;
@@ -1048,7 +1048,7 @@ html, body {
 .passenger-vent-tag {
   position: absolute;
   left: 71.0%;
-  top: 50.1%;
+  top: 54.1%;
   transform: translate(-50%, -50%);
   z-index: 11;
   padding: 0.3cqh 0.8cqw;
@@ -1069,8 +1069,8 @@ html, body {
   position: absolute;
   left: 60.8%;
   width: 27.6%;
-  top: 66.5%;
-  height: 21.8%;
+  top: 69.2%;
+  height: 20.0%;
   z-index: 12;
 }
 .glovebox-toggle-closed {

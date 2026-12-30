@@ -1,11 +1,11 @@
-const CACHE_NAME = 'evoque-cockpit-v20';
+const CACHE_NAME = 'evoque-cockpit-v21';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './app.js',
   './manifest.json',
-  './assets/dashboard_evoque_nowheel.png?v=20',
+  './assets/dashboard_evoque_nowheel.png?v=21',
   './assets/hood_overlay.png',
   './assets/steering_wheel.png',
   './icons/icon-180.png',
