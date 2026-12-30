@@ -9,10 +9,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Evoque 駕艙" />
-  <link rel="manifest" href="./manifest.json?v=14" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=14" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png?v=14" />
-  <link rel="stylesheet" href="./styles.css?v=14" />
+  <link rel="manifest" href="./manifest.json?v=15" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=15" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png?v=15" />
+  <link rel="stylesheet" href="./styles.css?v=15" />
 </head>
 <body>
   <!-- Portrait phone prompt -->
@@ -271,46 +271,22 @@
           </div>
         </div>
 
-        <!-- F. Center Waterfall Control Stack (Retaining 100% of Evoque's Unique Controls!) -->
-        <div class="center-lower-stack" id="center-lower-stack" aria-label="Evoque 中控空調、全地形與排檔控制區">
-          <!-- Row 1: Dual-Zone Temperature + AUTO -->
-          <div class="cs-row cs-row-temp">
-            <div class="zone-temp-grp">
-              <button class="dial-step" id="temp-l-minus" type="button" aria-label="駕駛座降溫">−</button>
-              <span class="lcd-temp off" id="lcd-temp-l">--°</span>
-              <button class="dial-step" id="temp-l-plus" type="button" aria-label="駕駛座升溫">+</button>
-            </div>
-            <button class="btn-auto" id="btn-auto" type="button">AUTO</button>
-            <div class="zone-temp-grp">
-              <button class="dial-step" id="temp-r-minus" type="button" aria-label="副駕降溫">−</button>
-              <span class="lcd-temp off" id="lcd-temp-r">--°</span>
-              <button class="dial-step" id="temp-r-plus" type="button" aria-label="副駕升溫">+</button>
-            </div>
-          </div>
+        <!-- F. Authentic OEM-Aligned Waterfall Control Stack (v15)
+             - Exposes the real brushed-silver Range Rover Evoque console & chrome rotary shifter!
+             - Removed: 4 Terrain Response buttons (一般/雪地/泥地/沙地) & Front/Rear Defrost buttons
+             - Kept: Real top-left circular Volume knob, flanking rotary Temperature dials (±),
+               center circular AUTO / A/C dial, 7-bar fan speed, Recirc / Rain / Audio / Mood Light,
+               and exposed chrome rotary gear shifter with P / R / N / D selector -->
+        <div class="oem-console-layer" id="center-lower-stack" aria-label="Evoque 實拍中控旋鈕、空調與圓盤排檔控制區">
+          <!-- 1. Real Small Circular Volume Knob (top-left OEM spot: x=44.7%, y=66.8%) -->
+          <button class="oem-vol-knob" id="btn-volume" type="button" aria-label="圓形音量旋鈕（點擊切換音量／靜音）" title="音量旋鈕">
+            <span class="vol-icon" id="vol-icon">🔊</span>
+            <span class="vol-lvl" id="vol-lvl">中</span>
+          </button>
 
-          <!-- Row 2: 7-Bar Fan Speed + A/C + Recirc -->
-          <div class="cs-row cs-row-fan">
-            <div class="fan-group">
-              <button class="wing-btn" id="fan-minus" type="button" aria-label="減少風量">−</button>
-              <div class="fan-bars" id="fan-bars" aria-label="風量格數">
-                <span class="fan-bar"></span>
-                <span class="fan-bar"></span>
-                <span class="fan-bar"></span>
-                <span class="fan-bar"></span>
-                <span class="fan-bar"></span>
-                <span class="fan-bar"></span>
-                <span class="fan-bar"></span>
-              </div>
-              <button class="wing-btn" id="fan-plus" type="button" aria-label="增加風量">+</button>
-            </div>
-            <button class="hw-btn cs-pill" id="btn-ac" type="button"><span class="led"></span><span>A/C</span></button>
-            <button class="hw-btn cs-pill" id="btn-recirc" type="button"><span class="led"></span><span>循環</span></button>
-          </div>
-
-          <!-- Row 3: Front Defrost + Rear Defrost + Rain + Audio + Mood Light -->
-          <div class="cs-row cs-row-util">
-            <button class="hw-btn cs-pill" id="btn-fdefrost" type="button"><span class="led"></span><span>前除霧</span></button>
-            <button class="hw-btn cs-pill" id="btn-rdefrost" type="button"><span class="led"></span><span>後除霧</span></button>
+          <!-- 2. Top Compact Utility Pills (Recirc, Rain SVG, Audio, Mood Light) -->
+          <div class="oem-top-pills">
+            <button class="hw-btn cs-pill" id="btn-recirc" type="button" title="室內循環"><span class="led"></span><span>循環</span></button>
             <button class="hw-btn cs-pill" id="btn-rain" type="button" aria-label="下雨" title="下雨">
               <span class="led"></span>
               <svg class="util-rain-svg" viewBox="0 0 24 22" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -320,27 +296,62 @@
                 <line x1="16.5" y1="15.8" x2="15.2" y2="19.5" stroke="#7dd3fc" stroke-width="1.9" stroke-linecap="round" />
               </svg>
             </button>
-            <button class="hw-btn cs-pill" id="btn-audio-short" type="button"><span>🎵</span></button>
+            <button class="hw-btn cs-pill" id="btn-audio-short" type="button" title="音響"><span>🎵</span></button>
             <button class="hw-btn cs-pill mood-pill active" id="btn-mood" type="button" title="短按切換8種氣氛燈色，長按啟動多彩自動變換"><span>💡</span></button>
           </div>
 
-          <!-- Row 4: Terrain Response (Evoque signature!) -->
-          <div class="cs-row cs-row-terrain" aria-label="Terrain Response 全地形模式">
-            <button class="terrain-btn active" data-terrain="normal" type="button">一般</button>
-            <button class="terrain-btn" data-terrain="grass" type="button">雪地</button>
-            <button class="terrain-btn" data-terrain="mud" type="button">泥地</button>
-            <button class="terrain-btn" data-terrain="sand" type="button">沙地</button>
+          <!-- 3. Left Rotary Temperature Dial (OEM spot: x=44.9%, y=72.5%) -->
+          <div class="oem-temp-dial dial-left" id="dial-temp-l" aria-label="駕駛座溫度旋鈕">
+            <button class="oem-dial-face" id="dial-face-l" type="button" title="點擊調整駕駛座溫度">
+              <span class="lcd-temp off" id="lcd-temp-l">--°</span>
+            </button>
+            <div class="oem-dial-steps">
+              <button class="dial-step" id="temp-l-minus" type="button" aria-label="駕駛座降溫">−</button>
+              <button class="dial-step" id="temp-l-plus" type="button" aria-label="駕駛座升溫">+</button>
+            </div>
           </div>
 
-          <!-- Row 5: Rotary Gear Shifter Indicator + P / R / N / D Pills -->
-          <div class="cs-row cs-row-gear" aria-label="升降圓盤排檔切換">
-            <div class="rotary-shifter" id="rotary-shifter" title="Evoque 升降排檔旋鈕">P</div>
-            <div class="gear-pills">
-              <button class="gear-pill active" data-gear="P" type="button">P</button>
-              <button class="gear-pill" data-gear="R" type="button">R</button>
-              <button class="gear-pill" data-gear="N" type="button">N</button>
-              <button class="gear-pill" data-gear="D" type="button">D</button>
+          <!-- 4. Center Circular AUTO / A/C Split Dial (OEM spot: x=50.0%, y=72.5%) -->
+          <div class="oem-center-dial" role="group" aria-label="中央 AUTO 與 A/C 圓形旋鈕">
+            <button class="dial-half dial-auto" id="btn-auto" type="button" aria-label="AUTO 自動恆溫">AUTO</button>
+            <button class="dial-half dial-ac" id="btn-ac" type="button" aria-label="A/C 冷氣">A/C</button>
+          </div>
+
+          <!-- 5. Right Rotary Temperature Dial (OEM spot: x=55.1%, y=72.5%) -->
+          <div class="oem-temp-dial dial-right" id="dial-temp-r" aria-label="副駕溫度旋鈕">
+            <button class="oem-dial-face" id="dial-face-r" type="button" title="點擊調整副駕溫度">
+              <span class="lcd-temp off" id="lcd-temp-r">--°</span>
+            </button>
+            <div class="oem-dial-steps">
+              <button class="dial-step" id="temp-r-minus" type="button" aria-label="副駕降溫">−</button>
+              <button class="dial-step" id="temp-r-plus" type="button" aria-label="副駕升溫">+</button>
             </div>
+          </div>
+
+          <!-- 6. Sleek 7-Bar Fan Speed Strip right above the chrome gear bezel -->
+          <div class="oem-fan-strip" aria-label="風量調整">
+            <button class="wing-btn" id="fan-minus" type="button" aria-label="減少風量">−</button>
+            <div class="fan-bars" id="fan-bars" aria-label="風量格數">
+              <span class="fan-bar"></span>
+              <span class="fan-bar"></span>
+              <span class="fan-bar"></span>
+              <span class="fan-bar"></span>
+              <span class="fan-bar"></span>
+              <span class="fan-bar"></span>
+              <span class="fan-bar"></span>
+            </div>
+            <button class="wing-btn" id="fan-plus" type="button" aria-label="增加風量">+</button>
+          </div>
+
+          <!-- 7. Exposed Real Chrome Rotary Gear Shifter (OEM spot: x=50.0%, y=88.2%) -->
+          <button class="rotary-shifter oem-shifter-spot" id="rotary-shifter" type="button" aria-label="Evoque 升降圓盤排檔旋鈕" title="點圓盤切換檔位">P</button>
+
+          <!-- 8. Crisp P / R / N / D Gear Pills along bottom console rim -->
+          <div class="gear-pills oem-gear-row" aria-label="排檔切換">
+            <button class="gear-pill active" data-gear="P" type="button">P</button>
+            <button class="gear-pill" data-gear="R" type="button">R</button>
+            <button class="gear-pill" data-gear="N" type="button">N</button>
+            <button class="gear-pill" data-gear="D" type="button">D</button>
           </div>
         </div>
 
@@ -375,6 +386,6 @@
     </section>
   </main>
 
-  <script src="./app.js?v=14"></script>
+  <script src="./app.js?v=15"></script>
 </body>
 </html>

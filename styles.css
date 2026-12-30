@@ -183,13 +183,11 @@ html, body {
 }
 .windshield-img {
   position: absolute;
-  left: -3%;
-  right: -3%;
-  bottom: 0;
-  width: 106%;
-  height: 54%;
-  object-fit: cover;
-  object-position: center bottom;
+  left: 10%;
+  right: 10%;
+  width: 80%;
+  height: auto;
+  bottom: 9.1%;
   z-index: 2;
   pointer-events: none;
   transition: transform 0.14s ease-out;
@@ -846,51 +844,128 @@ html, body {
 .screen-tab.active { background: rgba(70, 200, 255, 0.28); color: #f0fbff; }
 
 /* =========================================================
-   F. CENTER WATERFALL CONTROL STACK (Retaining 100% Evoque Controls!)
-   x=40.8%, w=18.4%, y=63.8%..98.6%
+   F. AUTHENTIC OEM-ALIGNED WATERFALL CONSOLE LAYER (v15)
+   Exposes the real brushed-silver rails, rotary dials, & chrome shifter!
+   Removed: 4 Terrain Response buttons & Front/Rear Defrost buttons
    ========================================================= */
-.center-lower-stack {
+.oem-console-layer {
   position: absolute;
-  left: 40.8%;
-  width: 18.4%;
-  top: 63.8%;
-  bottom: 2.0%;
+  inset: 0;
   z-index: 14;
+  pointer-events: none;
+}
+.oem-console-layer button { pointer-events: auto; }
+
+/* 1. Small Circular Volume Knob (top-left OEM spot: x=44.7%, y=66.8%) */
+.oem-vol-knob {
+  position: absolute;
+  left: 44.7%;
+  top: 66.1%;
+  width: 2.55%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1.3px solid rgba(226, 234, 242, 0.72);
+  background: radial-gradient(circle at 36% 28%, rgba(62, 68, 78, 0.88) 0%, rgba(18, 21, 27, 0.9) 75%);
+  color: #f4f8fc;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 0.45cqh;
-  padding: 0.6cqh 0.42cqw;
-  border-radius: 0.9cqw;
-  background: linear-gradient(180deg, rgba(20, 22, 28, 0.94) 0%, rgba(10, 12, 16, 0.96) 100%);
-  border: 1.4px solid rgba(200, 214, 228, 0.34);
-  box-shadow: 0 0.5cqw 1.4cqw rgba(0, 0, 0, 0.86), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  align-items: center;
+  justify-content: center;
+  line-height: 0.95;
+  padding: 0.08cqw;
+  cursor: pointer;
+  box-shadow: 0 0.2cqw 0.6cqw rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  transition: transform 0.1s, border-color 0.2s, box-shadow 0.2s;
+}
+.oem-vol-knob:active { transform: translate(-50%, -50%) scale(0.9); }
+.oem-vol-knob .vol-icon { font-size: 0.62cqw; line-height: 0.95; }
+.oem-vol-knob .vol-lvl { font-size: 0.42cqw; font-weight: 900; color: var(--ice-blue); margin-top: 0.04cqh; }
+.oem-vol-knob.muted { border-color: rgba(255, 92, 84, 0.82); }
+.oem-vol-knob.muted .vol-lvl { color: #ff8c85; }
+.oem-vol-knob.high { border-color: var(--amber); box-shadow: 0 0 0.7cqw var(--amber-glow); }
+.oem-vol-knob.high .vol-lvl { color: #ffd388; }
+
+/* 2. Top Compact Utility Pills (beside volume knob over CD slot: x=46.8..56.4%, y=64.6..68.8%) */
+.oem-top-pills {
+  position: absolute;
+  left: 46.8%;
+  top: 64.6%;
+  width: 9.7%;
+  height: 4.3%;
+  display: flex;
+  align-items: stretch;
+  gap: 0.2cqw;
+}
+.oem-top-pills .cs-pill {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0;
+  font-size: 0.66cqw;
+  border-radius: 0.42cqw;
+  background: linear-gradient(180deg, rgba(36, 42, 52, 0.84) 0%, rgba(15, 18, 24, 0.88) 100%);
+  border: 1.1px solid rgba(215, 226, 238, 0.34);
+}
+.oem-top-pills #btn-recirc { flex: 1.25 1 0; font-size: 0.54cqw; }
+.oem-top-pills #btn-audio-short, .oem-top-pills #btn-mood { font-size: 0.74cqw; }
+.util-rain-svg { width: 1.05cqw; height: 0.96cqw; display: block; pointer-events: none; }
+
+.mood-pill.active { border-color: var(--mood-color); color: #fff; box-shadow: 0 0 0.55cqw var(--mood-soft); }
+.mood-pill.mood-auto {
+  border-color: #ffffff;
+  background: linear-gradient(135deg, rgba(255, 90, 140, 0.5), rgba(70, 200, 255, 0.5), rgba(34, 211, 122, 0.5));
 }
 
-.cs-row { flex: 1 1 0; min-height: 0; width: 100%; display: flex; align-items: stretch; gap: 0.26cqw; }
-
-/* Row 1: Dual-Zone Temp + AUTO */
-.zone-temp-grp {
-  flex: 1.35 1 0;
-  min-width: 0;
+/* 3 & 5. Flanking Rotary Temperature Dials (OEM spots: x=44.9% & x=55.1%, y=72.5%) */
+.oem-temp-dial {
+  position: absolute;
+  top: 72.5%;
+  width: 3.45%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3cqh;
+}
+.oem-temp-dial.dial-left { left: 44.9%; }
+.oem-temp-dial.dial-right { left: 55.3%; }
+.oem-dial-face {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1.6px solid rgba(232, 238, 246, 0.85);
+  background: radial-gradient(circle at 38% 30%, rgba(46, 52, 62, 0.78) 0%, rgba(12, 15, 20, 0.86) 72%);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.14cqw;
-  background: rgba(6, 9, 14, 0.92);
-  border: 1px solid rgba(110, 150, 190, 0.38);
-  border-radius: 0.5cqw;
-  padding: 0 0.16cqw;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  box-shadow: 0 0.25cqw 0.75cqw rgba(0, 0, 0, 0.82), inset 0 1px 1px rgba(255, 255, 255, 0.28);
+  transition: transform 0.1s, border-color 0.2s, box-shadow 0.2s;
+}
+.oem-dial-face:active { transform: scale(0.92); }
+.lcd-temp { font-size: 0.86cqw; font-weight: 900; color: #ffd38c; font-variant-numeric: tabular-nums; white-space: nowrap; text-shadow: 0 0 0.45cqw rgba(255, 171, 46, 0.55); }
+.lcd-temp.off { color: #6c7785; text-shadow: none; }
+
+.oem-dial-steps {
+  position: absolute;
+  top: calc(100% + 0.38cqh);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 112%;
+  height: 2.8cqh;
+  display: flex;
+  gap: 0.18cqw;
 }
 .dial-step {
-  flex: 0 0 1.35cqw;
-  height: 82%;
-  border: none;
-  border-radius: 0.36cqw;
-  background: rgba(255, 255, 255, 0.14);
+  flex: 1 1 0;
+  min-width: 0;
+  border: 1px solid rgba(210, 224, 238, 0.38);
+  border-radius: 0.34cqw;
+  background: rgba(16, 20, 26, 0.86);
   color: #f4f8fc;
-  font-size: 0.95cqw;
-  font-weight: 800;
+  font-size: 0.85cqw;
+  font-weight: 900;
   line-height: 1;
   display: flex;
   align-items: center;
@@ -898,50 +973,79 @@ html, body {
   cursor: pointer;
   padding: 0;
 }
-.dial-step:active { background: rgba(255, 171, 46, 0.45); transform: scale(0.92); }
-.lcd-temp { font-size: 0.78cqw; font-weight: 800; color: #ffd38c; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.lcd-temp.off { color: #465260; }
-.btn-auto {
-  flex: 0.92 1 0;
-  min-width: 0;
-  background: linear-gradient(180deg, #3a424e, #191e24);
-  border: 1.2px solid rgba(255, 255, 255, 0.32);
-  color: #f3f7fb;
-  font-size: 0.74cqw;
+.dial-step:active { background: rgba(255, 171, 46, 0.48); transform: scale(0.92); }
+
+/* 4. Center Circular AUTO / A/C Split Dial (OEM spot: x=50.0%, y=72.5%) */
+.oem-center-dial {
+  position: absolute;
+  left: 50.0%;
+  top: 72.9%;
+  width: 3.7%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border: 1.6px solid rgba(232, 238, 246, 0.85);
+  box-shadow: 0 0.25cqw 0.75cqw rgba(0, 0, 0, 0.82), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+  pointer-events: auto;
+}
+.dial-half {
+  flex: 1 1 0;
+  width: 100%;
+  border: none;
+  background: radial-gradient(circle at 50% 50%, rgba(44, 50, 60, 0.84) 0%, rgba(15, 18, 24, 0.92) 100%);
+  color: #e6eef7;
+  font-size: 0.56cqw;
   font-weight: 900;
-  letter-spacing: 0.04em;
-  border-radius: 0.5cqw;
+  letter-spacing: 0.03em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
   padding: 0;
+  transition: background 0.15s, color 0.15s;
 }
-.btn-auto.active {
+.dial-auto { border-bottom: 1px solid rgba(255, 255, 255, 0.26); }
+.dial-half:active { filter: brightness(1.25); }
+.dial-auto.active {
   background: linear-gradient(180deg, #f39a19, #b26305);
-  border-color: #ffd388;
   color: #fff;
-  box-shadow: 0 0 0.8cqw var(--amber-glow);
+  text-shadow: 0 0 0.4cqw rgba(255, 220, 140, 0.8);
+}
+.dial-ac.on-blue {
+  background: linear-gradient(180deg, #1ea3e8, #0e6ca6);
+  color: #fff;
+  text-shadow: 0 0 0.4cqw rgba(160, 230, 255, 0.85);
 }
 
-/* Row 2: 7-Bar Fan + A/C + Recirc */
-.fan-group {
-  flex: 1.65 1 0;
-  min-width: 0;
+/* 6. Sleek 7-Bar Fan Speed Strip above chrome shifter bezel */
+.oem-fan-strip {
+  position: absolute;
+  left: 44.0%;
+  top: 79.9%;
+  width: 12.0%;
+  height: 3.3%;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.2cqw;
-  background: rgba(6, 9, 14, 0.9);
-  border: 1px solid rgba(110, 150, 190, 0.32);
-  border-radius: 0.5cqw;
+  background: rgba(10, 13, 18, 0.84);
+  border: 1px solid rgba(150, 180, 210, 0.36);
+  border-radius: 0.46cqw;
   padding: 0 0.2cqw;
+  pointer-events: auto;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
 }
 .wing-btn {
   flex: 0 0 1.45cqw;
-  height: 82%;
+  height: 78%;
   border: none;
-  border-radius: 0.36cqw;
+  border-radius: 0.3cqw;
   background: rgba(255, 255, 255, 0.14);
   color: #eef5ff;
-  font-size: 0.95cqw;
+  font-size: 0.85cqw;
   font-weight: 800;
   display: flex;
   align-items: center;
@@ -949,9 +1053,9 @@ html, body {
   cursor: pointer;
   padding: 0;
 }
-.wing-btn:active { background: rgba(70, 200, 255, 0.35); transform: scale(0.92); }
-.fan-bars { flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 0.16cqw; height: 64%; }
-.fan-bar { width: 0.36cqw; border-radius: 1px; background: #26313d; transition: background 0.2s, box-shadow 0.2s; }
+.wing-btn:active { background: rgba(70, 200, 255, 0.38); transform: scale(0.92); }
+.fan-bars { flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 0.18cqw; height: 64%; }
+.fan-bar { width: 0.34cqw; border-radius: 1px; background: #2d3846; transition: background 0.2s, box-shadow 0.2s; }
 .fan-bar:nth-child(1) { height: 28%; }
 .fan-bar:nth-child(2) { height: 40%; }
 .fan-bar:nth-child(3) { height: 52%; }
@@ -961,94 +1065,78 @@ html, body {
 .fan-bar:nth-child(7) { height: 100%; }
 .fan-bar.lit { background: var(--ice-blue); box-shadow: 0 0 0.4cqw var(--ice-blue); }
 
-.cs-pill { flex: 0.72 1 0; min-width: 0; font-size: 0.68cqw; padding: 0; }
-.cs-row-util .cs-pill { flex: 1 1 0; font-size: 0.88cqw; }
-.cs-row-util #btn-fdefrost, .cs-row-util #btn-rdefrost { flex: 1.38 1 0; font-size: 0.62cqw; }
-.util-rain-svg { width: 1.35cqw; height: 1.25cqw; display: block; pointer-events: none; }
-
-.mood-pill.active { border-color: var(--mood-color); color: #fff; box-shadow: 0 0 0.6cqw var(--mood-soft); }
-.mood-pill.mood-auto {
-  border-color: #ffffff;
-  background: linear-gradient(135deg, rgba(255, 90, 140, 0.45), rgba(70, 200, 255, 0.45), rgba(34, 211, 122, 0.45));
-}
-
-/* Row 4: Terrain Response (Evoque signature!) */
-.terrain-btn {
-  flex: 1 1 0;
-  min-width: 0;
-  border-radius: 0.46cqw;
-  border: 1.2px solid rgba(255, 255, 255, 0.22);
-  background: #1c222a;
-  color: #c2cedb;
-  font-size: 0.72cqw;
-  font-weight: 800;
-  padding: 0;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.terrain-btn:active { transform: scale(0.93); }
-.terrain-btn.active { border-color: var(--evoque-green); background: rgba(34, 211, 122, 0.26); color: #baffdc; box-shadow: 0 0 0.6cqw rgba(34, 211, 122, 0.35); }
-
-/* Row 5: Rotary Gear Shifter + P / R / N / D */
-.cs-row-gear { align-items: center; gap: 0.32cqw; }
-.rotary-shifter {
-  flex: 0 0 auto;
-  height: 92%;
+/* 7. Exposed Real Chrome Rotary Gear Shifter (OEM spot: x=50.0%, y=88.2%) */
+.rotary-shifter.oem-shifter-spot {
+  position: absolute;
+  left: 50.0%;
+  top: 88.7%;
+  width: 4.5%;
   aspect-ratio: 1;
+  transform: translate(-50%, -50%) scale(0.92);
   border-radius: 50%;
-  border: 1.6px solid #9da8b5;
-  background: radial-gradient(circle at 35% 30%, #4b5562, #181c22 70%);
+  border: 1.8px solid rgba(220, 228, 236, 0.42);
+  background: radial-gradient(circle at 50% 45%, rgba(16, 20, 26, 0.42) 0%, rgba(10, 12, 16, 0.18) 65%, transparent 100%);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.85cqw;
+  font-size: 1.05cqw;
   font-weight: 900;
-  color: #b0bcc9;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s, border-color 0.3s;
-  transform: scale(0.88);
-  opacity: 0.72;
+  color: rgba(240, 244, 248, 0.72);
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s, border-color 0.3s, color 0.3s;
 }
-.rotary-shifter.risen {
-  transform: scale(1.02);
-  opacity: 1;
-  border-color: #f0f4f8;
-  color: #fff;
-  box-shadow: 0 0 0.8cqw rgba(70, 200, 255, 0.55);
+.rotary-shifter.oem-shifter-spot.risen {
+  transform: translate(-50%, -50%) scale(1.04);
+  border-color: rgba(130, 224, 255, 0.92);
+  color: #ffffff;
+  text-shadow: 0 0 0.55cqw rgba(70, 200, 255, 0.95);
+  box-shadow: 0 0 0.95cqw rgba(70, 200, 255, 0.55), inset 0 0 0.6cqw rgba(70, 200, 255, 0.25);
 }
-.gear-pills { flex: 1; height: 100%; display: flex; gap: 0.24cqw; }
+
+/* 8. Crisp P / R / N / D Pills along lower console rim */
+.gear-pills.oem-gear-row {
+  position: absolute;
+  left: 43.2%;
+  top: 93.8%;
+  width: 13.6%;
+  height: 4.6%;
+  display: flex;
+  gap: 0.24cqw;
+  pointer-events: auto;
+}
 .gear-pill {
   flex: 1 1 0;
   min-width: 0;
-  border-radius: 0.46cqw;
-  border: 1.2px solid rgba(255, 255, 255, 0.24);
-  background: #1d232b;
-  color: #b8c4d2;
-  font-size: 0.88cqw;
+  border-radius: 0.42cqw;
+  border: 1.2px solid rgba(255, 255, 255, 0.3);
+  background: rgba(16, 20, 26, 0.9);
+  color: #cbd6e2;
+  font-size: 0.84cqw;
   font-weight: 900;
   cursor: pointer;
   padding: 0;
 }
 .gear-pill:active { transform: scale(0.92); }
-.gear-pill.active { background: rgba(255, 171, 46, 0.32); border-color: var(--amber); color: var(--amber); box-shadow: 0 0 0.6cqw var(--amber-glow); }
+.gear-pill.active { background: rgba(255, 171, 46, 0.38); border-color: var(--amber); color: #ffe6b8; box-shadow: 0 0 0.65cqw var(--amber-glow); }
 
 /* Standby dimming when engine is OFF (still tappable to remind kid!) */
 .cockpit-unified.engine-off .gear-pill:not([data-gear="P"]),
-.cockpit-unified.engine-off .terrain-btn,
 .cockpit-unified.engine-off #btn-ac,
 .cockpit-unified.engine-off #btn-recirc,
-.cockpit-unified.engine-off #btn-fdefrost,
-.cockpit-unified.engine-off #btn-rdefrost,
 .cockpit-unified.engine-off #btn-auto,
+.cockpit-unified.engine-off #btn-volume,
 .cockpit-unified.engine-off #fan-minus,
 .cockpit-unified.engine-off #fan-plus,
 .cockpit-unified.engine-off #btn-audio-short,
+.cockpit-unified.engine-off .oem-dial-face,
 .cockpit-unified.engine-off .dial-step,
 .cockpit-unified.engine-off .wheel-turn-btn,
 .cockpit-unified.engine-off .stalk-btn,
 .cockpit-unified.engine-off #radio-play,
 .cockpit-unified.engine-off #radio-next,
 .cockpit-unified.engine-off .pedal-gas {
-  opacity: 0.6;
+  opacity: 0.62;
   filter: saturate(0.55);
 }
 

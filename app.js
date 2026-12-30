@@ -2,9 +2,8 @@
   'use strict';
 
   /* =========================================================
-     STATE — 2017 Range Rover Evoque LHD (Firenze Red) v14
-     Aligned with MINI Clubman v13 architecture while retaining
-     ALL Evoque-specific features!
+     STATE — 2017 Range Rover Evoque LHD (Firenze Red) v15
+     Aligned with MINI Clubman v13 principles + real OEM console dials
      ========================================================= */
   const MOOD_PRESETS = [
     { id: 'amber',  label: '暖橘' },
@@ -18,15 +17,20 @@
     { id: 'off',    label: '關閉' }
   ];
 
+  const VOL_LEVELS = [
+    { label: '靜', icon: '🔇', gain: 0.0,  toast: '🔇 音量：靜音' },
+    { label: '低', icon: '🔈', gain: 0.45, toast: '🔈 音量：低' },
+    { label: '中', icon: '🔊', gain: 0.95, toast: '🔊 音量：中' },
+    { label: '高', icon: '🔊', gain: 1.45, toast: '🔊 音量：高' }
+  ];
+
   const TERRAIN_INFO = {
-    normal: { label: '一般道路', tint: 'transparent', tilt: '0°', bump: 1.0 },
-    grass:  { label: '草地/雪地', tint: 'rgba(180, 225, 255, 0.16)', tilt: '4°', bump: 1.4 },
-    mud:    { label: '泥地車轍', tint: 'rgba(110, 74, 34, 0.22)', tilt: '11°', bump: 2.3 },
-    sand:   { label: '沙地模式', tint: 'rgba(235, 190, 95, 0.2)', tilt: '7°', bump: 1.7 }
+    normal: { label: '一般道路', tint: 'transparent', tilt: '0°', bump: 1.0 }
   };
 
   const state = {
     muted: false,
+    volumeIndex: 2,
     engineOn: false,
     gear: 'P',
     terrain: 'normal',
@@ -336,7 +340,7 @@
       const comp = audioCtx.createDynamicsCompressor();
       comp.threshold.value = -14; comp.knee.value = 18; comp.ratio.value = 4;
       comp.attack.value = 0.005; comp.release.value = 0.12;
-      masterOut = audioCtx.createGain(); masterOut.gain.value = 0.95;
+      masterOut = audioCtx.createGain(); masterOut.gain.value = VOL_LEVELS[state.volumeIndex].gain;
       masterOut.connect(comp); comp.connect(audioCtx.destination);
     }
     if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
@@ -1820,9 +1824,18 @@
     document.getElementById('btn-auto').classList.toggle('active', on && state.autoMode);
     document.getElementById('btn-ac').classList.toggle('on-blue', on && state.acOn);
     document.getElementById('btn-recirc').classList.toggle('on-amber', state.engineOn && state.recirc);
-    document.getElementById('btn-fdefrost').classList.toggle('on-amber', state.engineOn && state.frontDefrost);
-    document.getElementById('btn-rdefrost').classList.toggle('on-amber', state.engineOn && state.rearDefrost);
     document.getElementById('btn-rain').classList.toggle('on-blue', state.rainOn);
+
+    const vol = VOL_LEVELS[state.volumeIndex];
+    const volBtn = document.getElementById('btn-volume');
+    if (volBtn) {
+      volBtn.classList.toggle('muted', state.muted || state.volumeIndex === 0);
+      volBtn.classList.toggle('high', !state.muted && state.volumeIndex === VOL_LEVELS.length - 1);
+      const vi = document.getElementById('vol-icon');
+      const vl = document.getElementById('vol-lvl');
+      if (vi) vi.textContent = vol.icon;
+      if (vl) vl.textContent = vol.label;
+    }
 
     document.querySelectorAll('#fan-bars .fan-bar').forEach((b, idx) => b.classList.toggle('lit', on && idx < state.fanLevel));
     const coolFlow = on && state.fanLevel > 0;
@@ -1838,7 +1851,6 @@
     moodBtn.querySelector('span').textContent = state.moodAuto ? '🌈' : (mood.id === 'off' ? '💡關' : '💡');
     syncMoodAutoTimer();
 
-    document.querySelectorAll('.terrain-btn').forEach((btn) => btn.classList.toggle('active', btn.dataset.terrain === state.terrain));
     document.getElementById('scr-terrain-badge').textContent = TERRAIN_INFO[state.terrain].label;
 
     syncBlinkerTimer(); syncReverseBeep(); syncRadioTimer();
@@ -1994,31 +2006,22 @@
       render();
     });
 
-    document.getElementById('btn-fdefrost').addEventListener('click', () => {
-      if (!requireEngine('開啟前除霧')) return;
-      state.frontDefrost = !state.frontDefrost;
-      if (state.frontDefrost) {
-        state.prevClimateBeforeDefrost = { climatePower: state.climatePower, fanLevel: state.fanLevel, autoMode: state.autoMode, acOn: state.acOn };
-        state.climatePower = true; state.autoMode = false;
-        if (state.fanLevel < 4) state.fanLevel = 4;
-        playClick(860, 0.05, 0.18); showToast('前擋除霧開啟（風量 4 格以上）');
-      } else {
-        const prev = state.prevClimateBeforeDefrost; state.prevClimateBeforeDefrost = null;
-        if (prev) { state.climatePower = prev.climatePower; state.fanLevel = prev.fanLevel; state.autoMode = prev.autoMode; state.acOn = prev.acOn; }
-        else { state.climatePower = false; state.fanLevel = 0; state.autoMode = false; state.acOn = false; }
-        if (!state.climatePower || state.fanLevel === 0) stopFanNodeNow();
-        stopHtmlSfx(); playClick(440, 0.05, 0.14); showToast('前擋除霧關閉（風扇音效已停止）');
-      }
-      render();
-    });
-
-    document.getElementById('btn-rdefrost').addEventListener('click', () => {
-      if (!requireEngine('開啟後除霧')) return;
-      state.rearDefrost = !state.rearDefrost;
-      if (!state.rearDefrost) { stopHtmlSfx(); playClick(420, 0.05, 0.12); showToast('後擋除霧關閉'); }
-      else { playClick(800, 0.05, 0.18); showToast('後擋除霧開啟'); }
-      render();
-    });
+    const volBtnEl = document.getElementById('btn-volume');
+    if (volBtnEl) {
+      volBtnEl.addEventListener('click', () => {
+        state.volumeIndex = (state.volumeIndex + 1) % VOL_LEVELS.length;
+        const vol = VOL_LEVELS[state.volumeIndex];
+        state.muted = state.volumeIndex === 0;
+        const ctx = ensureAudio();
+        if (ctx && masterOut) {
+          masterOut.gain.setTargetAtTime(vol.gain, ctx.currentTime, 0.03);
+        }
+        if (state.muted) stopHtmlSfx();
+        else playClick(580 + state.volumeIndex * 180, 0.055, 0.2);
+        showToast(vol.toast);
+        render();
+      });
+    }
 
     document.getElementById('btn-rain').addEventListener('click', () => {
       state.rainOn = !state.rainOn;
@@ -2055,6 +2058,20 @@
       });
     });
 
+    [['dial-face-l', 'driverTemp', '駕駛座'], ['dial-face-r', 'passengerTemp', '副駕']].forEach(([id, key, label]) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('click', () => {
+        if (!requireEngine('調整溫度')) return;
+        state.climatePower = true; state.autoMode = false;
+        if (state.fanLevel === 0) state.fanLevel = 2;
+        state[key] = state[key] >= 28 ? 16 : state[key] + 1;
+        playClick(880, 0.045, 0.18);
+        showToast(`${label}溫度：${state[key]}°C`);
+        render();
+      });
+    });
+
     document.getElementById('fan-minus').addEventListener('click', () => {
       if (!requireEngine('調整風量')) return;
       state.autoMode = false; state.prevClimateBeforeDefrost = null;
@@ -2069,34 +2086,35 @@
       playClick(960, 0.05, 0.18); showToast(`風量：${state.fanLevel} 格`); render();
     });
 
+    function setGear(nextGear) {
+      if (!state.engineOn) {
+        if (nextGear === 'P') { showToast('目前已在 P 駐車檔（未點火）'); return; }
+        requireEngine(`打入 ${nextGear} 檔開車`); return;
+      }
+      state.gear = nextGear; state.brakeStopped = false; playClick(560, 0.07, 0.22);
+      if (state.gear === 'R') { state.screenTab = 'camera'; showToast('已切換到 R 倒車檔 · 倒車顯影啟動'); }
+      else {
+        if (state.screenTab === 'camera') state.screenTab = 'home';
+        if (state.gear === 'D') showToast('已切換到 D 前進檔，按油門可加速、按煞車可停車！');
+        else if (state.gear === 'N') showToast('已切換到 N 空檔');
+        else showToast('已切回 P 駐車檔');
+      }
+      render();
+    }
+
     document.querySelectorAll('.gear-pill').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const nextGear = btn.dataset.gear;
-        if (!state.engineOn) {
-          if (nextGear === 'P') { showToast('目前已在 P 駐車檔（未點火）'); return; }
-          requireEngine(`打入 ${nextGear} 檔開車`); return;
-        }
-        state.gear = nextGear; state.brakeStopped = false; playClick(560, 0.07, 0.22);
-        if (state.gear === 'R') { state.screenTab = 'camera'; showToast('已切換到 R 倒車檔 · 倒車顯影啟動'); }
-        else {
-          if (state.screenTab === 'camera') state.screenTab = 'home';
-          if (state.gear === 'D') showToast('已切換到 D 前進檔，按油門可加速、按煞車可停車！');
-          else if (state.gear === 'N') showToast('已切換到 N 空檔');
-          else showToast('已切回 P 駐車檔');
-        }
-        render();
-      });
+      btn.addEventListener('click', () => setGear(btn.dataset.gear));
     });
 
-    document.querySelectorAll('.terrain-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (!requireEngine('切換地形模式')) return;
-        state.terrain = btn.dataset.terrain;
-        playChime([523.25, 659.25], 0.15);
-        showToast(`地形模式：${TERRAIN_INFO[state.terrain].label}`);
-        render();
+    const rotaryShifterEl = document.getElementById('rotary-shifter');
+    if (rotaryShifterEl) {
+      rotaryShifterEl.addEventListener('click', () => {
+        if (!state.engineOn) { requireEngine('升降圓盤排檔'); return; }
+        const order = ['P', 'R', 'N', 'D'];
+        const nextGear = order[(order.indexOf(state.gear) + 1) % order.length];
+        setGear(nextGear);
       });
-    });
+    }
 
     document.querySelectorAll('.screen-tab').forEach((tab) => {
       tab.addEventListener('click', () => { state.screenTab = tab.dataset.tab; playClick(1080, 0.04, 0.18); render(); });
